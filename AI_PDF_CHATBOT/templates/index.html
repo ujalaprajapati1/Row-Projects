@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI PDF Chatbot - Smart Document Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <span class="logo-icon">📚</span>
+                <h2>AI PDF Assistant</h2>
+            </div>
+            
+            <div class="upload-section">
+                <div class="upload-area">
+                    <input type="file" id="pdfUpload" multiple accept=".pdf">
+                    <button onclick="uploadPDFs()" class="btn-primary">
+                        📤 Upload PDFs
+                    </button>
+                </div>
+                
+                <div id="pdfList" class="pdf-list">
+                    <h4>📄 Uploaded PDFs</h4>
+                    <ul id="pdfFilesList"></ul>
+                </div>
+                
+                <div class="action-buttons">
+                    <button onclick="processPDFs()" class="btn-process">
+                        🔥 Process for AI
+                    </button>
+                    <button onclick="getSummary()" class="btn-summary">
+                        📝 Generate Summary
+                    </button>
+                    <button onclick="clearChat()" class="btn-clear">
+                        🗑️ Clear Chat
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Chat Area -->
+        <div class="chat-area">
+            <div class="chat-header">
+                <h1>🤖 AI Document Assistant</h1>
+                <p>Ask questions about your PDF documents</p>
+                <div class="status" id="status">Ready to help!</div>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot">
+                    <div class="message-icon">🤖</div>
+                    <div class="message-content">
+                        Hello! I'm your AI assistant. Upload PDF documents and ask me anything about them!
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chat-input-area">
+                <input type="text" id="questionInput" placeholder="Ask a question about your PDFs..." disabled>
+                <button onclick="askQuestion()" id="sendBtn" disabled>
+                    <span>📤</span> Send
+                </button>
+                <button onclick="startVoiceInput()" id="voiceBtn" disabled>
+                    🎤
+                </button>
+            </div>
+            
+            <div class="typing-indicator" id="typingIndicator" style="display:none;">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span>AI is thinking...</span>
+            </div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

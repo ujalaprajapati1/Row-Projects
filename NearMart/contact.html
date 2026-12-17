@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact NearMart Support</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dark-mode.css">
+    <link rel="stylesheet" href="css/animations.css">
+</head>
+<body class="bg-gray-50 dark:bg-black text-gray-900 dark:text-white pb-16 lg:pb-0">
+
+    <!-- Sticky Navbar -->
+    <nav class="sticky-navbar w-full top-0 px-4 py-3 flex items-center justify-between border-b transition-all duration-300">
+        <a href="index.html" class="text-2xl font-bold font-clash text-gradient-primary">NearMart</a>
+        <a href="products.html" class="text-sm font-semibold px-4 py-2 border rounded-full border-gray-300 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/5 transition-all">Browse Products</a>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-xl mx-auto py-16 px-4">
+        <div class="glass-card p-8 shadow-xl relative overflow-hidden">
+            <div class="absolute -top-10 -right-10 w-24 h-24 bg-green-500/10 rounded-full blur-2xl"></div>
+
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold font-clash">Get In Touch</h1>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">Have questions about listings or setup configurations? Send us a message.</p>
+            </div>
+
+            <form id="contact-form" class="space-y-4" onsubmit="handleContact(event)">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider mb-1.5 text-gray-600 dark:text-gray-400">Full Name</label>
+                    <input type="text" id="contact-name" required placeholder="John Doe" 
+                           class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 outline-none text-sm bg-transparent">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider mb-1.5 text-gray-600 dark:text-gray-400">Email Address</label>
+                    <input type="email" id="contact-email" required placeholder="john@example.com" 
+                           class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 outline-none text-sm bg-transparent">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider mb-1.5 text-gray-600 dark:text-gray-400">Subject</label>
+                    <input type="text" id="contact-subject" required placeholder="Need help with listings..." 
+                           class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 outline-none text-sm bg-transparent">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider mb-1.5 text-gray-600 dark:text-gray-400">Message</label>
+                    <textarea id="contact-message" required placeholder="Write your message here..." rows="4" 
+                              class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 outline-none text-sm bg-transparent"></textarea>
+                </div>
+
+                <button type="submit" id="submit-btn" class="w-full py-3 bg-gradient-to-r from-green-600 to-green-500 text-white rounded-xl font-bold flex justify-center items-center gap-2 hover:shadow-lg transition-all">
+                    Send Message <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <!-- Bottom Nav (Mobile) -->
+    <div class="mobile-bottom-nav lg:hidden flex items-center justify-around border-t">
+        <a href="index.html" class="flex flex-col items-center gap-0.5 text-gray-400">
+            <i class="fa-solid fa-house text-lg"></i>
+            <span class="text-[10px] font-bold">Home</span>
+        </a>
+        <a href="products.html" class="flex flex-col items-center gap-0.5 text-gray-400">
+            <i class="fa-solid fa-magnifying-glass text-lg"></i>
+            <span class="text-[10px] font-bold">Search</span>
+        </a>
+        <a href="map-view.html" class="flex flex-col items-center gap-0.5 text-gray-400">
+            <i class="fa-solid fa-map-location-dot text-lg"></i>
+            <span class="text-[10px] font-bold">Map</span>
+        </a>
+        <a href="add-product.html" class="flex flex-col items-center gap-0.5 text-gray-400">
+            <i class="fa-solid fa-circle-plus text-lg"></i>
+            <span class="text-[10px] font-bold">Sell</span>
+        </a>
+        <a href="profile.html" class="flex flex-col items-center gap-0.5 text-gray-400">
+            <i class="fa-solid fa-user text-lg"></i>
+            <span class="text-[10px] font-bold">Profile</span>
+        </a>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/db.js"></script>
+    <script type="module" src="js/darkmode.js"></script>
+    <script type="module">
+        window.handleContact = async function(event) {
+            event.preventDefault();
+            
+            const btn = document.getElementById("submit-btn");
+            const name = document.getElementById("contact-name").value;
+            const email = document.getElementById("contact-email").value;
+            const subject = document.getElementById("contact-subject").value;
+            const msg = document.getElementById("contact-message").value;
+
+            btn.disabled = true;
+            btn.innerHTML = `<span class="spinner"></span> Dispatching...`;
+
+            try {
+                // Save to local logs contact_inquiries (simulated)
+                const contactRecord = {
+                    name, email, subject, message: msg, date: new Date().toISOString()
+                };
+                
+                const list = JSON.parse(localStorage.getItem("NM_LOCAL_DB_CONTACT_INQUIRIES") || "[]");
+                list.push(contactRecord);
+                localStorage.setItem("NM_LOCAL_DB_CONTACT_INQUIRIES", JSON.stringify(list));
+
+                window.showToast("Message sent successfully! Our team will contact you shortly.", "success");
+                
+                document.getElementById("contact-form").reset();
+                setTimeout(() => {
+                    window.location.href = "index.html";
+                }, 1500);
+
+            } catch (err) {
+                window.showToast("Failed sending support inquiry.", "error");
+                btn.disabled = false;
+                btn.innerHTML = `Send Message`;
+            }
+        };
+    </script>
+</body>
+</html>

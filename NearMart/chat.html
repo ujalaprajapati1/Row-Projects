@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Chat Hub - NearMart</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dark-mode.css">
+    <link rel="stylesheet" href="css/animations.css">
+</head>
+<body class="bg-gray-50 dark:bg-black text-gray-900 dark:text-white pb-16 lg:pb-0">
+
+    <!-- Sticky Navbar -->
+    <nav class="sticky-navbar w-full top-0 px-4 py-3 flex items-center justify-between border-b transition-all duration-300 z-50">
+        <div class="flex items-center gap-3">
+            <a href="index.html" class="text-2xl font-bold font-clash tracking-wide text-gradient-primary">
+                NearMart
+            </a>
+            <span class="bg-green-500/10 text-green-500 text-xs px-2.5 py-1 rounded-full font-bold">Chat Hub</span>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <button onclick="window.NearMartDarkMode.toggle()" class="theme-toggle-btn w-9 h-9 rounded-full flex justify-center items-center bg-white/25 dark:bg-white/5 hover:scale-105 transition-transform">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+            <a href="profile.html" class="text-xs font-semibold hover:underline">My Profile</a>
+        </div>
+    </nav>
+
+    <!-- Main -->
+    <main class="max-w-4xl mx-auto py-12 px-4 space-y-8">
+        
+        <div class="border-b pb-6 dark:border-white/5 text-center sm:text-left">
+            <h1 class="text-3xl font-extrabold font-clash">WhatsApp Conversations</h1>
+            <p class="text-sm text-gray-500 mt-1">Review the history of sellers you have contacted directly on WhatsApp.</p>
+        </div>
+
+        <!-- Chat List Log -->
+        <div class="glass-card p-6">
+            <div id="chats-list" class="space-y-4">
+                <!-- Loaded dynamically -->
+                <div class="text-center py-10 text-gray-500 text-sm">
+                    <span class="spinner mx-auto mb-3"></span>
+                    <p>Fetching active connections...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Nav -->
+    <div class="mobile-bottom-nav lg:hidden flex items-center justify-around border-t z-50">
+        <a href="index.html" class="flex flex-col items-center gap-0.5 text-gray-400">
+            <i class="fa-solid fa-house text-lg"></i>
+            <span class="text-[10px] font-bold">Home</span>
+        </a>
+        <a href="products.html" class="flex flex-col items-center gap-0.5 text-gray-400">
+            <i class="fa-solid fa-magnifying-glass text-lg"></i>
+            <span class="text-[10px] font-bold">Search</span>
+        </a>
+        <a href="map-view.html" class="flex flex-col items-center gap-0.5 text-gray-400">
+            <i class="fa-solid fa-map-location-dot text-lg"></i>
+            <span class="text-[10px] font-bold">Map</span>
+        </a>
+        <a href="add-product.html" class="flex flex-col items-center gap-0.5 text-gray-400">
+            <i class="fa-solid fa-circle-plus text-lg"></i>
+            <span class="text-[10px] font-bold">Sell</span>
+        </a>
+        <a href="profile.html" class="flex flex-col items-center gap-0.5 text-green-500">
+            <i class="fa-solid fa-user text-lg"></i>
+            <span class="text-[10px] font-bold">Profile</span>
+        </a>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/db.js"></script>
+    <script type="module" src="js/auth.js"></script>
+    <script type="module" src="js/products.js"></script>
+    <script type="module" src="js/darkmode.js"></script>
+    
+    <script type="module">
+        import { Auth } from './js/auth.js';
+        import { Products } from './js/products.js';
+
+        let user = null;
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            if (!Auth.requireAuth()) return;
+            user = Auth.getCurrentUser();
+
+            await loadChats();
+        });
+
+        async function loadChats() {
+            const container = document.getElementById("chats-list");
+            const allProducts = await Products.getAll();
+
+            // Fetch inquiries / orders
+            const orders = await window.NearMartDB.read("orders") || [];
+            
+            // Filter by current logged in user (matches customer or seller)
+            const matchedChats = orders.filter(o => 
+                String(o.customer_whatsapp) === String(user.whatsapp_number) || 
+                String(o.seller_whatsapp) === String(user.whatsapp_number)
+            );
+
+            if (matchedChats.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10">
+                        <i class="fa-solid fa-comments text-5xl text-gray-300 mb-4 block"></i>
+                        <h4 class="font-bold text-base mb-1">No Conversations Logged</h4>
+                        <p class="text-xs text-gray-400">When you click "Chat Now" on details pages, connections show up here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = await Promise.all(matchedChats.map(async (chat) => {
+                const prod = allProducts.find(p => String(p.product_id) === String(chat.product_id));
+                const prodName = prod ? prod.product_name : 'Listing item sold out';
+                const dateStr = new Date(chat.order_date).toLocaleDateString("en-IN", {
+                    day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+                });
+
+                // Determine recipient
+                const isSeller = String(chat.seller_whatsapp) === String(user.whatsapp_number);
+                const contactName = isSeller ? (chat.customer_name || 'Buyer Client') : (prod ? prod.seller_name : 'Merchant Seller');
+                const contactPhone = isSeller ? chat.customer_whatsapp : chat.seller_whatsapp;
+
+                return `
+                <div class="border dark:border-white/10 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-green-500/5 transition-colors">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-green-500/10 text-green-500 flex justify-center items-center font-bold text-sm">
+                            ${contactName.charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                            <span class="font-bold block">${contactName}</span>
+                            <span class="text-[10px] text-gray-400 block mt-0.5">Product: <strong>${prodName}</strong> (${dateStr})</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 self-end sm:self-center">
+                        <span class="text-xs text-gray-400 font-mono mr-2">${contactPhone}</span>
+                        <a href="https://wa.me/${contactPhone.replace('+', '')}" target="_blank" 
+                           class="px-4 py-2 bg-green-500 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-2 hover:shadow-lg transition-all">
+                            WhatsApp <i class="fa-brands fa-whatsapp text-base"></i>
+                        </a>
+                    </div>
+                </div>
+                `;
+            })).then(rows => rows.join(''));
+        }
+    </script>
+</body>
+</html>

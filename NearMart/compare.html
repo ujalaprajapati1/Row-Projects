@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compare Products - NearMart</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dark-mode.css">
+    <link rel="stylesheet" href="css/animations.css">
+</head>
+<body class="bg-gray-50 dark:bg-black text-gray-900 dark:text-white pb-16 lg:pb-0">
+
+    <!-- Sticky Navbar -->
+    <nav class="sticky-navbar w-full top-0 px-4 py-3 flex items-center justify-between border-b transition-all duration-300 z-50">
+        <div class="flex items-center gap-3">
+            <a href="index.html" class="text-2xl font-bold font-clash tracking-wide text-gradient-primary">
+                NearMart
+            </a>
+            <span class="bg-blue-500/10 text-blue-500 text-xs px-2.5 py-1 rounded-full font-bold">Comparison Hub</span>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <button onclick="window.NearMartDarkMode.toggle()" class="theme-toggle-btn w-9 h-9 rounded-full flex justify-center items-center bg-white/25 dark:bg-white/5 hover:scale-105 transition-transform">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+            <a href="products.html" class="text-xs font-semibold hover:underline">Browse Products</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto py-12 px-4 space-y-8">
+        <div class="border-b pb-6 dark:border-white/5 text-center sm:text-left">
+            <h1 class="text-3xl font-extrabold font-clash">Compare Hyperlocal Products</h1>
+            <p class="text-sm text-gray-500 mt-1">Select up to 3 products side-by-side to review price, description, and distance details.</p>
+        </div>
+
+        <!-- Selector Row -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="glass-card p-4 space-y-2">
+                <label class="block text-xs font-bold text-gray-500 uppercase">Product 1</label>
+                <select id="compare-select-1" onchange="loadCompareItem(1)" class="w-full p-2.5 border dark:border-white/10 rounded-xl bg-white dark:bg-neutral-900 text-xs font-semibold">
+                    <option value="">Select a product...</option>
+                </select>
+            </div>
+            <div class="glass-card p-4 space-y-2">
+                <label class="block text-xs font-bold text-gray-500 uppercase">Product 2</label>
+                <select id="compare-select-2" onchange="loadCompareItem(2)" class="w-full p-2.5 border dark:border-white/10 rounded-xl bg-white dark:bg-neutral-900 text-xs font-semibold">
+                    <option value="">Select a product...</option>
+                </select>
+            </div>
+            <div class="glass-card p-4 space-y-2">
+                <label class="block text-xs font-bold text-gray-500 uppercase">Product 3</label>
+                <select id="compare-select-3" onchange="loadCompareItem(3)" class="w-full p-2.5 border dark:border-white/10 rounded-xl bg-white dark:bg-neutral-900 text-xs font-semibold">
+                    <option value="">Select a product...</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Comparison Table Grid -->
+        <div class="glass-card p-6 overflow-x-auto w-full">
+            <table class="w-full text-left border-collapse text-xs font-semibold min-w-[600px]">
+                <tbody>
+                    <!-- Image -->
+                    <tr class="border-b dark:border-white/5">
+                        <td class="py-4 px-4 text-gray-500 font-bold uppercase w-1/4">Preview</td>
+                        <td id="compare-img-1" class="py-4 px-4 w-1/4 text-center">-</td>
+                        <td id="compare-img-2" class="py-4 px-4 w-1/4 text-center">-</td>
+                        <td id="compare-img-3" class="py-4 px-4 w-1/4 text-center">-</td>
+                    </tr>
+                    <!-- Name -->
+                    <tr class="border-b dark:border-white/5">
+                        <td class="py-4 px-4 text-gray-500 font-bold uppercase">Name</td>
+                        <td id="compare-name-1" class="py-4 px-4 font-bold text-sm">-</td>
+                        <td id="compare-name-2" class="py-4 px-4 font-bold text-sm">-</td>
+                        <td id="compare-name-3" class="py-4 px-4 font-bold text-sm">-</td>
+                    </tr>
+                    <!-- Price -->
+                    <tr class="border-b dark:border-white/5">
+                        <td class="py-4 px-4 text-gray-500 font-bold uppercase">Price</td>
+                        <td id="compare-price-1" class="py-4 px-4 text-gradient-primary text-base font-extrabold">-</td>
+                        <td id="compare-price-2" class="py-4 px-4 text-gradient-primary text-base font-extrabold">-</td>
+                        <td id="compare-price-3" class="py-4 px-4 text-gradient-primary text-base font-extrabold">-</td>
+                    </tr>
+                    <!-- Distance -->
+                    <tr class="border-b dark:border-white/5">
+                        <td class="py-4 px-4 text-gray-500 font-bold uppercase">Distance Proximity</td>
+                        <td id="compare-dist-1" class="py-4 px-4">-</td>
+                        <td id="compare-dist-2" class="py-4 px-4">-</td>
+                        <td id="compare-dist-3" class="py-4 px-4">-</td>
+                    </tr>
+                    <!-- Category -->
+                    <tr class="border-b dark:border-white/5">
+                        <td class="py-4 px-4 text-gray-500 font-bold uppercase">Category</td>
+                        <td id="compare-cat-1" class="py-4 px-4">-</td>
+                        <td id="compare-cat-2" class="py-4 px-4">-</td>
+                        <td id="compare-cat-3" class="py-4 px-4">-</td>
+                    </tr>
+                    <!-- Description -->
+                    <tr class="border-b dark:border-white/5">
+                        <td class="py-4 px-4 text-gray-500 font-bold uppercase">Description</td>
+                        <td id="compare-desc-1" class="py-4 px-4 text-gray-500 leading-relaxed font-medium">-</td>
+                        <td id="compare-desc-2" class="py-4 px-4 text-gray-500 leading-relaxed font-medium">-</td>
+                        <td id="compare-desc-3" class="py-4 px-4 text-gray-500 leading-relaxed font-medium">-</td>
+                    </tr>
+                    <!-- CTA -->
+                    <tr>
+                        <td class="py-4 px-4"></td>
+                        <td id="compare-cta-1" class="py-4 px-4 text-center">-</td>
+                        <td id="compare-cta-2" class="py-4 px-4 text-center">-</td>
+                        <td id="compare-cta-3" class="py-4 px-4 text-center">-</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Bottom Nav -->
+    <div class="mobile-bottom-nav lg:hidden flex items-center justify-around border-t z-50">
+        <a href="index.html" class="flex flex-col items-center gap-0.5 text-gray-400">
+            <i class="fa-solid fa-house text-lg"></i>
+            <span class="text-[10px] font-bold">Home</span>
+        </a>
+        <a href="products.html" class="flex flex-col items-center gap-0.5 text-gray-400">
+            <i class="fa-solid fa-magnifying-glass text-lg"></i>
+            <span class="text-[10px] font-bold">Search</span>
+        </a>
+        <a href="map-view.html" class="flex flex-col items-center gap-0.5 text-gray-400">
+            <i class="fa-solid fa-map-location-dot text-lg"></i>
+            <span class="text-[10px] font-bold">Map</span>
+        </a>
+        <a href="add-product.html" class="flex flex-col items-center gap-0.5 text-gray-400">
+            <i class="fa-solid fa-circle-plus text-lg"></i>
+            <span class="text-[10px] font-bold">Sell</span>
+        </a>
+        <a href="profile.html" class="flex flex-col items-center gap-0.5 text-green-500">
+            <i class="fa-solid fa-user text-lg"></i>
+            <span class="text-[10px] font-bold">Profile</span>
+        </a>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/db.js"></script>
+    <script type="module" src="js/auth.js"></script>
+    <script type="module" src="js/products.js"></script>
+    <script type="module" src="js/darkmode.js"></script>
+    
+    <script type="module">
+        import { Products } from './js/products.js';
+
+        let allProducts = [];
+        let userCoords = null;
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            const locStr = localStorage.getItem('NM_USER_LOCATION');
+            if (locStr) {
+                try { userCoords = JSON.parse(locStr); } catch (e) {}
+            }
+
+            const list = await Products.getApproved();
+            allProducts = list.filter(p => p.status === "available");
+
+            populateDropdowns();
+        });
+
+        function populateDropdowns() {
+            const selects = [
+                document.getElementById("compare-select-1"),
+                document.getElementById("compare-select-2"),
+                document.getElementById("compare-select-3")
+            ];
+
+            selects.forEach(select => {
+                allProducts.forEach(p => {
+                    const opt = document.createElement("option");
+                    opt.value = p.product_id;
+                    opt.textContent = `${p.product_name} (₹${p.price})`;
+                    select.appendChild(opt);
+                });
+            });
+        }
+
+        window.loadCompareItem = async function(slot) {
+            const select = document.getElementById(`compare-select-${slot}`);
+            const id = select.value;
+
+            const elImg = document.getElementById(`compare-img-${slot}`);
+            const elName = document.getElementById(`compare-name-${slot}`);
+            const elPrice = document.getElementById(`compare-price-${slot}`);
+            const elDist = document.getElementById(`compare-dist-${slot}`);
+            const elCat = document.getElementById(`compare-cat-${slot}`);
+            const elDesc = document.getElementById(`compare-desc-${slot}`);
+            const elCta = document.getElementById(`compare-cta-${slot}`);
+
+            if (!id) {
+                elImg.innerHTML = "-";
+                elName.innerHTML = "-";
+                elPrice.innerHTML = "-";
+                elDist.innerHTML = "-";
+                elCat.innerHTML = "-";
+                elDesc.innerHTML = "-";
+                elCta.innerHTML = "-";
+                return;
+            }
+
+            const item = allProducts.find(p => String(p.product_id) === String(id));
+            if (item) {
+                // Distance badge
+                let distance = null;
+                if (userCoords) {
+                    distance = NearMartUtils.calculateDistance(userCoords.lat, userCoords.lng, item.location_lat, item.location_lng);
+                }
+                const distBadge = NearMartUtils.getDistanceBadge(distance);
+
+                elImg.innerHTML = `<img class="w-20 h-20 object-cover rounded-lg border dark:border-white/10 mx-auto" src="${item.image_link}">`;
+                elName.textContent = item.product_name;
+                elPrice.textContent = `₹${item.price}`;
+                elDist.innerHTML = distBadge;
+                elCat.textContent = item.category;
+                elDesc.textContent = item.description;
+                elCta.innerHTML = `<a href="product-detail.html?id=${item.product_id}" class="px-4 py-2 bg-green-500 text-white rounded-lg text-xs font-bold hover:shadow-lg inline-block">View Details</a>`;
+            }
+        };
+    </script>
+</body>
+</html>

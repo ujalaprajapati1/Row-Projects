@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users - NearMart Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dark-mode.css">
+    <link rel="stylesheet" href="../css/animations.css">
+</head>
+<body class="bg-gray-50 dark:bg-black text-gray-900 dark:text-white pb-16 lg:pb-0">
+
+    <!-- Navbar -->
+    <nav class="sticky-navbar w-full top-0 px-4 py-3 flex items-center justify-between border-b transition-all duration-300 z-50">
+        <div class="flex items-center gap-3">
+            <a href="../index.html" class="text-2xl font-bold font-clash tracking-wide text-gradient-primary">NearMart</a>
+            <span class="bg-red-500/10 text-red-500 text-xs px-2.5 py-1 rounded-full font-bold">Admin Panel</span>
+        </div>
+        <button onclick="NearMartAuth.signOut()" class="text-xs font-bold text-red-500 hover:underline">Sign Out</button>
+    </nav>
+
+    <div class="max-w-7xl mx-auto py-8 px-4 flex flex-col lg:flex-row gap-8">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="w-full lg:w-60 flex-shrink-0">
+            <div class="glass-card p-4 space-y-2 sticky top-20">
+                <a href="admin-dashboard.html" class="flex items-center gap-3 px-4 py-3 hover:bg-green-500/10 rounded-xl text-gray-500 dark:text-gray-300 font-bold text-xs transition-colors">
+                    <i class="fa-solid fa-gauge text-base"></i> Dashboard Stats
+                </a>
+                <a href="admin-products.html" class="flex items-center gap-3 px-4 py-3 hover:bg-green-500/10 rounded-xl text-gray-500 dark:text-gray-300 font-bold text-xs transition-colors">
+                    <i class="fa-solid fa-boxes-packing text-base text-green-500"></i> Moderate Products
+                </a>
+                <a href="admin-users.html" class="flex items-center gap-3 px-4 py-3 bg-green-500 text-white rounded-xl font-bold text-xs">
+                    <i class="fa-solid fa-users-gear text-base"></i> Manage Users
+                </a>
+                <a href="admin-reviews.html" class="flex items-center gap-3 px-4 py-3 hover:bg-green-500/10 rounded-xl text-gray-500 dark:text-gray-300 font-bold text-xs transition-colors">
+                    <i class="fa-solid fa-comments text-base text-green-500"></i> Moderate Reviews
+                </a>
+                <a href="admin-settings.html" class="flex items-center gap-3 px-4 py-3 hover:bg-green-500/10 rounded-xl text-gray-500 dark:text-gray-300 font-bold text-xs transition-colors">
+                    <i class="fa-solid fa-gears text-base text-green-500"></i> Platform Settings
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main User Table -->
+        <main class="flex-1 space-y-6">
+            <div class="border-b pb-6 dark:border-white/5">
+                <h1 class="text-3xl font-extrabold font-clash">Manage Users</h1>
+                <p class="text-sm text-gray-500 mt-1">Review registered merchant profiles, buyer accounts, and toggle user active states.</p>
+            </div>
+
+            <div class="glass-card p-6">
+                <div class="overflow-x-auto w-full">
+                    <table class="w-full text-left border-collapse text-xs font-semibold">
+                        <thead>
+                            <tr class="border-b dark:border-white/10 text-gray-500 uppercase text-[10px]">
+                                <th class="py-3 px-4">User ID</th>
+                                <th class="py-3 px-4">Full Name</th>
+                                <th class="py-3 px-4">Email Address</th>
+                                <th class="py-3 px-4">WhatsApp Contact</th>
+                                <th class="py-3 px-4">Account Type</th>
+                                <th class="py-3 px-4">Status</th>
+                                <th class="py-3 px-4 text-right">Block/Unblock Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-users-table">
+                            <tr>
+                                <td colspan="7" class="text-center py-10 text-gray-500">Retrieving users directory...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/config.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/db.js"></script>
+    <script type="module" src="../js/auth.js"></script>
+    <script type="module" src="../js/admin.js"></script>
+    <script type="module" src="../js/darkmode.js"></script>
+    
+    <script type="module">
+        import { Admin } from '../js/admin.js';
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            if (!Admin.checkSession()) return;
+            await loadUsers();
+        });
+
+        async function loadUsers() {
+            const list = await window.NearMartDB.read("users") || [];
+            const table = document.getElementById("admin-users-table");
+
+            if (list.length === 0) {
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center py-10 text-gray-500">No registered users found.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            table.innerHTML = list.map(u => {
+                const isActive = u.is_active !== false && u.is_active !== "false";
+                const isSelf = u.email === window.NearMartAuth?.getCurrentUser()?.email;
+                
+                return `
+                <tr class="border-b dark:border-white/5 hover:bg-green-500/5 transition-colors">
+                    <td class="py-4 px-4 font-mono text-gray-500">${u.user_id}</td>
+                    <td class="py-4 px-4 font-bold">${u.full_name}</td>
+                    <td class="py-4 px-4 font-mono">${u.email}</td>
+                    <td class="py-4 px-4 font-mono">${u.whatsapp_number}</td>
+                    <td class="py-4 px-4 uppercase text-[10px] tracking-wider text-green-600 dark:text-green-400 font-bold">${u.user_type}</td>
+                    <td class="py-4 px-4">
+                        <span class="${isActive ? 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300' : 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300'} px-2.5 py-0.5 rounded-full text-[10px] font-bold">
+                            ${isActive ? 'Active' : 'Blocked'}
+                        </span>
+                    </td>
+                    <td class="py-4 px-4 text-right">
+                        ${!isSelf ? `
+                            <button onclick="toggleUser('${u.user_id}', ${isActive})" 
+                                    class="px-3 py-1 ${isActive ? 'bg-red-600 hover:bg-red-700' : 'bg-green-500 hover:bg-green-600'} text-white rounded text-[10px] font-bold transition-colors">
+                                ${isActive ? 'Block' : 'Unblock'}
+                            </button>
+                        ` : '<span class="text-gray-400 text-xs italic">Logged In</span>'}
+                    </td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        window.toggleUser = async function(id, currentStatus) {
+            const stateText = currentStatus ? "block" : "unblock";
+            if (confirm(`Are you sure you want to ${stateText} this user?`)) {
+                await Admin.toggleUserStatus(id, currentStatus);
+                await loadUsers();
+            }
+        };
+    </script>
+</body>
+</html>

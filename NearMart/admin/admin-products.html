@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moderate Products - NearMart Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dark-mode.css">
+    <link rel="stylesheet" href="../css/animations.css">
+</head>
+<body class="bg-gray-50 dark:bg-black text-gray-900 dark:text-white pb-16 lg:pb-0">
+
+    <!-- Navbar -->
+    <nav class="sticky-navbar w-full top-0 px-4 py-3 flex items-center justify-between border-b transition-all duration-300 z-50">
+        <div class="flex items-center gap-3">
+            <a href="../index.html" class="text-2xl font-bold font-clash tracking-wide text-gradient-primary">NearMart</a>
+            <span class="bg-red-500/10 text-red-500 text-xs px-2.5 py-1 rounded-full font-bold">Admin Panel</span>
+        </div>
+        <button onclick="NearMartAuth.signOut()" class="text-xs font-bold text-red-500 hover:underline">Sign Out</button>
+    </nav>
+
+    <div class="max-w-7xl mx-auto py-8 px-4 flex flex-col lg:flex-row gap-8">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="w-full lg:w-60 flex-shrink-0">
+            <div class="glass-card p-4 space-y-2 sticky top-20">
+                <a href="admin-dashboard.html" class="flex items-center gap-3 px-4 py-3 hover:bg-green-500/10 rounded-xl text-gray-500 dark:text-gray-300 font-bold text-xs transition-colors">
+                    <i class="fa-solid fa-gauge text-base"></i> Dashboard Stats
+                </a>
+                <a href="admin-products.html" class="flex items-center gap-3 px-4 py-3 bg-green-500 text-white rounded-xl font-bold text-xs">
+                    <i class="fa-solid fa-boxes-packing text-base"></i> Moderate Products
+                </a>
+                <a href="admin-users.html" class="flex items-center gap-3 px-4 py-3 hover:bg-green-500/10 rounded-xl text-gray-500 dark:text-gray-300 font-bold text-xs transition-colors">
+                    <i class="fa-solid fa-users-gear text-base text-green-500"></i> Manage Users
+                </a>
+                <a href="admin-reviews.html" class="flex items-center gap-3 px-4 py-3 hover:bg-green-500/10 rounded-xl text-gray-500 dark:text-gray-300 font-bold text-xs transition-colors">
+                    <i class="fa-solid fa-comments text-base text-green-500"></i> Moderate Reviews
+                </a>
+                <a href="admin-settings.html" class="flex items-center gap-3 px-4 py-3 hover:bg-green-500/10 rounded-xl text-gray-500 dark:text-gray-300 font-bold text-xs transition-colors">
+                    <i class="fa-solid fa-gears text-base text-green-500"></i> Platform Settings
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Product Moderation Table -->
+        <main class="flex-1 space-y-6">
+            <div class="border-b pb-6 dark:border-white/5">
+                <h1 class="text-3xl font-extrabold font-clash">Moderate Products</h1>
+                <p class="text-sm text-gray-500 mt-1">Approve listings review requests or reject/delete items.</p>
+            </div>
+
+            <div class="glass-card p-6">
+                <div class="overflow-x-auto w-full">
+                    <table class="w-full text-left border-collapse text-xs font-semibold">
+                        <thead>
+                            <tr class="border-b dark:border-white/10 text-gray-500 uppercase text-[10px]">
+                                <th class="py-3 px-4">Listing Details</th>
+                                <th class="py-3 px-4">Seller WhatsApp</th>
+                                <th class="py-3 px-4">Price</th>
+                                <th class="py-3 px-4">Location (Pin)</th>
+                                <th class="py-3 px-4">Status</th>
+                                <th class="py-3 px-4 text-right">Moderation Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-products-table">
+                            <tr>
+                                <td colspan="6" class="text-center py-10 text-gray-500">Retrieving listings catalogue...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/config.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/db.js"></script>
+    <script type="module" src="../js/auth.js"></script>
+    <script type="module" src="../js/products.js"></script>
+    <script type="module" src="../js/admin.js"></script>
+    <script type="module" src="../js/darkmode.js"></script>
+    
+    <script type="module">
+        import { Admin } from '../js/admin.js';
+        import { Products } from '../js/products.js';
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            if (!Admin.checkSession()) return;
+            await loadProducts();
+        });
+
+        async function loadProducts() {
+            const list = await Products.getAll();
+            const table = document.getElementById("admin-products-table");
+
+            if (list.length === 0) {
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center py-10 text-gray-500">No products found in the database system.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            table.innerHTML = list.map(p => {
+                const isApproved = p.admin_approved === true || p.admin_approved === "yes";
+                const isSold = p.status === "sold";
+                
+                return `
+                <tr class="border-b dark:border-white/5 hover:bg-green-500/5 transition-colors">
+                    <td class="py-4 px-4 flex items-center gap-3">
+                        <img class="w-10 h-10 object-cover rounded border dark:border-white/10" src="${p.image_link}" alt="${p.product_name}">
+                        <div>
+                            <span class="font-bold block">${p.product_name}</span>
+                            <span class="text-[10px] text-gray-500">${p.category}</span>
+                        </div>
+                    </td>
+                    <td class="py-4 px-4 font-mono text-gray-500">${p.seller_whatsapp} (${p.seller_name})</td>
+                    <td class="py-4 px-4 font-bold text-green-600 dark:text-green-400">₹${p.price}</td>
+                    <td class="py-4 px-4">${p.location_landmark || 'India'} (${p.location_pincode || 'N/A'})</td>
+                    <td class="py-4 px-4">
+                        <span class="${isApproved ? 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-300'} px-2.5 py-0.5 rounded-full text-[10px] font-bold">
+                            ${isApproved ? 'Live' : 'Pending Review'}
+                        </span>
+                    </td>
+                    <td class="py-4 px-4 text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            ${!isApproved ? `
+                                <button onclick="approveListing('${p.product_id}')" class="px-3 py-1 bg-green-500 text-white rounded text-[10px] font-bold hover:bg-green-600 transition-colors">
+                                    Approve
+                                </button>
+                            ` : ''}
+                            <button onclick="rejectListing('${p.product_id}')" class="px-3 py-1 bg-red-600 text-white rounded text-[10px] font-bold hover:bg-red-700 transition-colors">
+                                ${isApproved ? 'Remove' : 'Reject'}
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        window.approveListing = async function(id) {
+            await Admin.approveProduct(id);
+            await loadProducts();
+        };
+
+        window.rejectListing = async function(id) {
+            if (confirm("Are you sure you want to reject/remove this product? it will change status to sold out.")) {
+                await Admin.rejectProduct(id);
+                await loadProducts();
+            }
+        };
+    </script>
+</body>
+</html>

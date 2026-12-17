@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platform Settings - NearMart Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dark-mode.css">
+    <link rel="stylesheet" href="../css/animations.css">
+</head>
+<body class="bg-gray-50 dark:bg-black text-gray-900 dark:text-white pb-16 lg:pb-0">
+
+    <!-- Navbar -->
+    <nav class="sticky-navbar w-full top-0 px-4 py-3 flex items-center justify-between border-b transition-all duration-300 z-50">
+        <div class="flex items-center gap-3">
+            <a href="../index.html" class="text-2xl font-bold font-clash tracking-wide text-gradient-primary">NearMart</a>
+            <span class="bg-red-500/10 text-red-500 text-xs px-2.5 py-1 rounded-full font-bold">Admin Panel</span>
+        </div>
+        <button onclick="NearMartAuth.signOut()" class="text-xs font-bold text-red-500 hover:underline">Sign Out</button>
+    </nav>
+
+    <div class="max-w-7xl mx-auto py-8 px-4 flex flex-col lg:flex-row gap-8">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="w-full lg:w-60 flex-shrink-0">
+            <div class="glass-card p-4 space-y-2 sticky top-20">
+                <a href="admin-dashboard.html" class="flex items-center gap-3 px-4 py-3 hover:bg-green-500/10 rounded-xl text-gray-500 dark:text-gray-300 font-bold text-xs transition-colors">
+                    <i class="fa-solid fa-gauge text-base"></i> Dashboard Stats
+                </a>
+                <a href="admin-products.html" class="flex items-center gap-3 px-4 py-3 hover:bg-green-500/10 rounded-xl text-gray-500 dark:text-gray-300 font-bold text-xs transition-colors">
+                    <i class="fa-solid fa-boxes-packing text-base text-green-500"></i> Moderate Products
+                </a>
+                <a href="admin-users.html" class="flex items-center gap-3 px-4 py-3 hover:bg-green-500/10 rounded-xl text-gray-500 dark:text-gray-300 font-bold text-xs transition-colors">
+                    <i class="fa-solid fa-users-gear text-base text-green-500"></i> Manage Users
+                </a>
+                <a href="admin-reviews.html" class="flex items-center gap-3 px-4 py-3 hover:bg-green-500/10 rounded-xl text-gray-500 dark:text-gray-300 font-bold text-xs transition-colors">
+                    <i class="fa-solid fa-comments text-base text-green-500"></i> Moderate Reviews
+                </a>
+                <a href="admin-settings.html" class="flex items-center gap-3 px-4 py-3 bg-green-500 text-white rounded-xl font-bold text-xs">
+                    <i class="fa-solid fa-gears text-base"></i> Platform Settings
+                </a>
+            </div>
+        </aside>
+
+        <!-- Settings form main -->
+        <main class="flex-1 space-y-6">
+            <div class="border-b pb-6 dark:border-white/5">
+                <h1 class="text-3xl font-extrabold font-clash">Platform Configurations</h1>
+                <p class="text-sm text-gray-500 mt-1">Configure Google Sheets credentials, webhook endpoints, and Google Maps API keys.</p>
+            </div>
+
+            <div class="glass-card p-8">
+                <form id="settings-form" class="space-y-6 text-xs font-semibold" onsubmit="saveSettings(event)">
+                    
+                    <!-- Mode info badge -->
+                    <div class="p-4 rounded-xl border dark:border-white/10" id="settings-mode-badge">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-bold">Current Active Database:</span>
+                            <span id="active-db-label" class="bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 px-3.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider">
+                                Local Storage Cache Mode
+                            </span>
+                        </div>
+                        <p class="text-[10px] text-gray-500 mt-2 leading-relaxed">
+                            NearMart runs in simulated LocalStorage database mode by default. Once you fill in a Google Sheets ID and API key below, it will dynamically connect to the Google Sheets REST endpoints.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Spreadsheet ID -->
+                        <div>
+                            <label class="block mb-1.5 text-gray-500">Google Spreadsheet ID</label>
+                            <input type="text" id="sheets-id" placeholder="1A2B3C4D5E..." 
+                                   class="w-full p-2.5 border dark:border-white/10 rounded-xl bg-transparent outline-none text-sm font-mono">
+                        </div>
+
+                        <!-- Sheets API Key -->
+                        <div>
+                            <label class="block mb-1.5 text-gray-500">Google Sheets API Key (Read Access)</label>
+                            <input type="password" id="sheets-key" placeholder="AIzaSy..." 
+                                   class="w-full p-2.5 border dark:border-white/10 rounded-xl bg-transparent outline-none text-sm font-mono">
+                        </div>
+
+                        <!-- Apps Script URL -->
+                        <div class="md:col-span-2">
+                            <label class="block mb-1.5 text-gray-500">Google Apps Script Web App URL (Write Actions: Appends/Updates)</label>
+                            <input type="url" id="script-url" placeholder="https://script.google.com/macros/s/.../exec" 
+                                   class="w-full p-2.5 border dark:border-white/10 rounded-xl bg-transparent outline-none text-sm font-mono">
+                        </div>
+
+                        <!-- Maps API Key -->
+                        <div class="md:col-span-2">
+                            <label class="block mb-1.5 text-gray-500">Google Maps API Key (With Places & Autocomplete Enabled)</label>
+                            <input type="password" id="maps-key" placeholder="AIzaSy..." 
+                                   class="w-full p-2.5 border dark:border-white/10 rounded-xl bg-transparent outline-none text-sm font-mono">
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t dark:border-white/5 flex gap-3">
+                        <button type="submit" class="px-6 py-2.5 bg-gradient-to-r from-green-600 to-green-500 text-white rounded-xl font-bold text-xs hover:shadow-lg transition-all">
+                            Save Configurations
+                        </button>
+                        <button type="button" onclick="clearSettings()" class="px-6 py-2.5 border dark:border-white/10 rounded-xl font-bold text-xs hover:bg-red-50 hover:text-red-500 transition-all">
+                            Reset to Default Simulation
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/config.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/db.js"></script>
+    <script type="module" src="../js/auth.js"></script>
+    <script type="module" src="../js/admin.js"></script>
+    <script type="module" src="../js/darkmode.js"></script>
+    
+    <script type="module">
+        import { Admin } from '../js/admin.js';
+
+        document.addEventListener("DOMContentLoaded", () => {
+            if (!Admin.checkSession()) return;
+
+            // Load saved settings
+            document.getElementById("sheets-id").value = localStorage.getItem("NM_SPREADSHEET_ID") || '';
+            document.getElementById("sheets-key").value = localStorage.getItem("NM_API_KEY") || '';
+            document.getElementById("script-url").value = localStorage.getItem("NM_APPS_SCRIPT_URL") || '';
+            document.getElementById("maps-key").value = localStorage.getItem("NM_MAPS_API_KEY") || '';
+
+            updateActiveModeLabel();
+        });
+
+        window.saveSettings = function(event) {
+            event.preventDefault();
+            
+            const id = document.getElementById("sheets-id").value.trim();
+            const key = document.getElementById("sheets-key").value.trim();
+            const script = document.getElementById("script-url").value.trim();
+            const maps = document.getElementById("maps-key").value.trim();
+
+            localStorage.setItem("NM_SPREADSHEET_ID", id);
+            localStorage.setItem("NM_API_KEY", key);
+            localStorage.setItem("NM_APPS_SCRIPT_URL", script);
+            localStorage.setItem("NM_MAPS_API_KEY", maps);
+
+            window.showToast("Configuration keys saved successfully!", "success");
+            
+            updateActiveModeLabel();
+            
+            // Reload page to apply config instantly
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        };
+
+        window.clearSettings = function() {
+            if (confirm("Reset configuration settings? This will fallback to mock LocalStorage DB mode.")) {
+                localStorage.removeItem("NM_SPREADSHEET_ID");
+                localStorage.removeItem("NM_API_KEY");
+                localStorage.removeItem("NM_APPS_SCRIPT_URL");
+                localStorage.removeItem("NM_MAPS_API_KEY");
+
+                window.showToast("Settings reset to simulation mode.", "info");
+                
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1000);
+            }
+        };
+
+        function updateActiveModeLabel() {
+            const label = document.getElementById("active-db-label");
+            const hasId = localStorage.getItem("NM_SPREADSHEET_ID");
+            
+            if (hasId && hasId.trim() !== "") {
+                label.textContent = "Google Sheets Mode Active";
+                label.className = "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300 px-3.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider";
+            } else {
+                label.textContent = "Simulation Mode Active";
+                label.className = "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 px-3.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider";
+            }
+        }
+    </script>
+</body>
+</html>

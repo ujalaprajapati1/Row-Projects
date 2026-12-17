@@ -1,0 +1,329 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head>     
+    <meta charset="UTF-8">     
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">     
+    <title>Admin Dashboard | MKB Library</title>     
+    <link rel="stylesheet" href="css/style.css">     
+    <link rel="stylesheet" href="css/admin.css">     
+    <link rel="stylesheet" href="css/components.css">     
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">     
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> 
+</head> 
+<body class="dashboard-body dark-mode">     
+    <div id="authCheckLoader" class="auth-check-loader">         
+        <div class="spinner"></div>         
+        <p>Verifying Access...</p>     
+    </div>     
+    <div class="dashboard-layout">         
+        <aside class="sidebar" id="sidebar">             
+            <div class="sidebar-header">                 
+                <div class="logo">                     
+                    <i class="fa-solid fa-shield-halved logo-icon"></i>                     
+                    <div class="logo-text">MKB ADMIN</div>                 
+                </div>                 
+                <button class="close-sidebar-btn d-md-none" id="closeSidebarBtn">                     
+                    <i class="fa-solid fa-xmark"></i>                 
+                </button>             </div>             
+            <nav class="sidebar-nav">                 
+                <a href="#" class="nav-item active" data-target="overview-section">                     
+                    <i class="fa-solid fa-chart-pie"></i> Overview                 
+                </a>                 
+                <a href="#" class="nav-item" data-target="students-section">                     
+                    <i class="fa-solid fa-users"></i> Students                 
+                </a>                 
+                <a href="#" class="nav-item" data-target="seats-section">                     
+                    <i class="fa-solid fa-chair"></i> Seat Management                 
+                </a>                 
+                <a href="#" class="nav-item" data-target="fees-section">                     
+                    <i class="fa-solid fa-indian-rupee-sign"></i> Fee Tracking                 
+                </a>                 
+                <a href="#" class="nav-item" data-target="notices-section">                     
+                    <i class="fa-solid fa-bullhorn"></i> Notice Board                 
+                </a>                 
+                <a href="#" class="nav-item" data-target="gallery-section">                     
+                    <i class="fa-solid fa-images"></i> Gallery Management                 
+                </a>                 
+                <a href="#" class="nav-item" data-target="downloads-section">                     
+                    <i class="fa-solid fa-download"></i> Downloads Management                 
+                </a>                 
+                <a href="#" class="nav-item" data-target="complaints-section">                     
+                    <i class="fa-solid fa-headset"></i> Complaint Management                 
+                </a>                                  
+                <div class="nav-divider"></div>                                  
+                <a href="#" class="nav-item" data-target="settings-section">                     
+                    <i class="fa-solid fa-gear"></i> Library Settings                 
+                </a>                 
+                <a href="#" class="nav-item admin-only" id="manageAdminsNav" data-target="admins-section" style="display: none;">                     
+                    <i class="fa-solid fa-user-shield"></i> Manage Admins                 
+                </a>             
+            </nav>         
+        </aside>         
+        <main class="main-content">             
+            <header class="top-header">                 
+                <button class="toggle-sidebar-btn" id="toggleSidebarBtn">                     
+                    <i class="fa-solid fa-bars"></i>                 
+                </button>                                  
+                <div class="header-right">                     
+                    <button class="theme-toggle" id="themeToggle" aria-label="Toggle Dark/Light Mode">                         
+                        <i class="fa-solid fa-sun"></i>                     
+                    </button>                                          
+                    <div class="user-profile-dropdown">                         
+                        <div class="user-profile-trigger" id="profileTrigger">                             
+                            <div class="avatar" id="adminAvatar">A</div>                             
+                            <span class="admin-name" id="adminNameDisplay">Loading...</span>                             
+                            <i class="fa-solid fa-chevron-down"></i>                         
+                        </div>                         
+                        <div class="dropdown-menu" id="profileDropdown">                             
+                            <a href="#" class="dropdown-item"><i class="fa-solid fa-user-pen"></i> Edit Profile</a>                             
+                            <a href="#" class="dropdown-item" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>                         
+                        </div>                     </div>                 
+                </div>             
+            </header>             
+            <div class="content-wrapper">                                  
+                <section id="overview-section" class="dashboard-section active">                     
+                    <h2 class="section-title">Dashboard Overview</h2>                                          
+                    <div class="stats-grid">                         
+                        <div class="stat-card">                             
+                            <div class="stat-icon bg-blue"><i class="fa-solid fa-users"></i></div>                             
+                            <div class="stat-details">                                 
+                                <h3>Total Students</h3>                                 
+                                <p id="statTotalStudents">--</p>                             
+                            </div>                         
+                        </div>                         
+                        <div class="stat-card">                             
+                            <div class="stat-icon bg-green"><i class="fa-solid fa-chair"></i></div>                             
+                            <div class="stat-details">                                 
+                                <h3>Available Seats</h3>                                 
+                                <p id="statAvailableSeats">--</p>                             
+                            </div>                         
+                        </div>                         
+                        <div class="stat-card">                             
+                            <div class="stat-icon bg-orange"><i class="fa-solid fa-indian-rupee-sign"></i></div>                             
+                            <div class="stat-details">                                 
+                                <h3>Pending Fees</h3>                                 
+                                <p id="statPendingFees">--</p>                             
+                            </div>                         
+                        </div>                         
+                        <div class="stat-card">                             
+                            <div class="stat-icon bg-red"><i class="fa-solid fa-headset"></i></div>                             
+                            <div class="stat-details">                                 
+                                <h3>Active Complaints</h3>                                 
+                                <p id="statActiveComplaints">--</p>                             
+                            </div>                         
+                        </div>                     
+                    </div>                     
+                    <div class="charts-grid">                         
+                        <div class="chart-card">                             
+                            <h3>Seat Occupancy by Shift</h3>                             
+                            <canvas id="shiftChart"></canvas>                         
+                        </div>                         
+                        <div class="chart-card">                             
+                            <h3>Monthly Revenue</h3>                             
+                            <canvas id="revenueChart"></canvas>                         
+                        </div>                     
+                    </div>                 
+                </section>                 
+                <section id="students-section" class="dashboard-section">                     
+                    <div class="section-header-flex">                         
+                        <h2 class="section-title">Student Management</h2>                         
+                        <button class="btn btn-primary btn-sm" id="addNewStudentBtn"><i class="fa-solid fa-plus"></i> Add Student</button>                     
+                    </div>                                          
+                    <div class="filter-bar">                         
+                        <div class="search-box">                             
+                            <i class="fa-solid fa-magnifying-glass"></i>                             
+                            <input type="text" id="studentSearch" placeholder="Search by name, ID, phone...">                         
+                        </div>                         
+                        <select id="studentFilterShift" class="form-control" style="width: 200px;">                             
+                            <option value="all">All Shifts</option>                             
+                            <option value="Morning">Morning</option>                             
+                            <option value="Evening">Evening</option>                             
+                            <option value="Full Day">Full Day</option>                         
+                        </select>                     
+                    </div>                     
+                    <div class="table-responsive">                         
+                        <table class="data-table" id="studentsTable">                             
+                            <thead>                                 
+                                <tr>                                     
+                                    <th>ID</th>                                     
+                                    <th>Name</th>                                     
+                                    <th>Phone</th>                                     
+                                    <th>Shift</th>                                     
+                                    <th>Seat</th>                                     
+                                    <th>Status</th>                                     
+                                    <th>Actions</th>                                 
+                                </tr>                             
+                            </thead>                             
+                            <tbody id="studentsTableBody">                                 
+                                <tr>                                     
+                                    <td colspan="7" class="text-center">Loading students...</td>                                 
+                                </tr>                             
+                            </tbody>                         
+                        </table>                     
+                    </div>                 
+                </section>                 
+                <section id="seats-section" class="dashboard-section">                     
+                    <div class="section-header-flex">                         
+                        <h2 class="section-title">Seat Management</h2>                         
+                        <button class="btn btn-primary btn-sm" id="generateSeatsBtn"><i class="fa-solid fa-chair"></i> Generate Seats Layout</button>                     
+                    </div>                                          
+                    <div class="table-responsive">                         
+                        <table class="data-table" id="seatsTable">                             
+                            <thead>                                 
+                                <tr>                                     
+                                    <th>Seat Number</th>                                     
+                                    <th>Shift Allocation</th>                                     
+                                    <th>Live Status</th>                                     
+                                    <th>Assigned Student</th>                                     
+                                    <th>Actions</th>                                 
+                                </tr>                             
+                            </thead>                             
+                            <tbody id="seatsTableBody">                                 
+                                <tr><td colspan="5" class="text-center">Loading seat data...</td></tr>                             
+                            </tbody>                         
+                        </table>                     
+                    </div>                 
+                </section>                 
+                <section id="fees-section" class="dashboard-section">                     
+                    <div class="section-header-flex">                         
+                        <h2 class="section-title">Fee Tracking</h2>                         
+                        <button class="btn btn-primary btn-sm" id="recordFeeBtn"><i class="fa-solid fa-plus"></i> Record Fee Payment</button>                     
+                    </div>                                          
+                    <div class="table-responsive">                         
+                        <table class="data-table" id="feesTable">                             
+                            <thead>                                 
+                                <tr>                                     
+                                    <th>Student ID</th>                                     
+                                    <th>Amount</th>                                     
+                                    <th>Status</th>                                     
+                                    <th>Remarks</th>                                     
+                                    <th>Date</th>                                 
+                                </tr>                             
+                            </thead>                             
+                            <tbody id="feesTableBody">                                 
+                                <tr><td colspan="5" class="text-center">Loading fee data...</td></tr>                             
+                            </tbody>                         
+                        </table>                     
+                    </div>                 
+                </section>                 
+                <section id="notices-section" class="dashboard-section">                     
+                    <div class="section-header-flex">                         
+                        <h2 class="section-title">Notice Board</h2>                         
+                        <button class="btn btn-primary btn-sm" id="addNoticeBtn"><i class="fa-solid fa-plus"></i> Publish Notice</button>                     
+                    </div>                                          
+                    <div class="table-responsive">                         
+                        <table class="data-table">                             
+                            <thead>                                 
+                                <tr>                                     
+                                    <th>Title</th>                                     
+                                    <th>Message Snippet</th>                                     
+                                    <th>Date</th>                                     
+                                    <th>Actions</th>                                 
+                                </tr>                             
+                            </thead>                             
+                            <tbody id="noticesTableBody">                                 
+                                <tr><td colspan="4" class="text-center">Loading notices...</td></tr>                             
+                            </tbody>                         
+                        </table>                     
+                    </div>                 
+                </section>                 
+                <section id="settings-section" class="dashboard-section">                     
+                    <h2 class="section-title">Library Settings</h2>                     
+                    <div class="form-card">                         
+                        <form id="settingsForm">                             
+                            <div class="form-group">                                 
+                                <label class="form-label">Library Name</label>                                 
+                                <input type="text" id="setLibraryName" class="form-control" placeholder="e.g. MKB Library" required>                             
+                            </div>                             
+                            <div class="form-row">                                 
+                                <div class="form-group">                                     
+                                    <label class="form-label">Contact Phone</label>                                     
+                                    <input type="tel" id="setPhone" class="form-control" required>                                 
+                                </div>                                 
+                                <div class="form-group">                                     
+                                    <label class="form-label">Library Timings</label>                                     
+                                    <input type="text" id="setTimings" class="form-control" placeholder="e.g. 6:00 AM - 11:00 PM" required>                                 
+                                </div>                             
+                            </div>                             
+                            <button type="submit" class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>                         
+                        </form>                     
+                    </div>                 
+                </section>                                  
+                <section id="gallery-section" class="dashboard-section">                     
+                    <h2 class="section-title">Gallery Management</h2>                     
+                    <div class="form-card">                         
+                        <p class="text-center" style="color: var(--text-muted);">Gallery management module loaded. Connect with Firebase Storage to upload images.</p>                     
+                    </div>                 
+                </section>                                  
+                <section id="downloads-section" class="dashboard-section">                     
+                    <h2 class="section-title">Downloads Management</h2>                     
+                    <div class="form-card">                         
+                        <p class="text-center" style="color: var(--text-muted);">Downloads management module loaded. Connect with Firebase Storage to upload study materials.</p>                     
+                    </div>                 
+                </section>                                  
+                <section id="complaints-section" class="dashboard-section">                     
+                    <h2 class="section-title">Complaint Management</h2>                     
+                    <div class="form-card">                         
+                        <p class="text-center" style="color: var(--text-muted);">Complaints dashboard loaded. View and resolve student complaints here.</p>                     
+                    </div>                 
+                </section>             
+            </div>         
+        </main>     
+    </div>               
+    <div class="modal-overlay" id="addStudentModal">         
+        <div class="modal-content">             
+            <div class="modal-header">                 
+                <h3>Add New Student</h3>                 
+                <button class="close-modal" id="closeAddStudentModal"><i class="fa-solid fa-xmark"></i></button>             
+            </div>             
+            <div class="modal-body">                 
+                <form id="addStudentForm">                     
+                    <div class="form-row">                         
+                        <div class="form-group">                             
+                            <label class="form-label">Full Name *</label>                             
+                            <input type="text" id="addName" class="form-control" required>                         
+                        </div>                         
+                        <div class="form-group">                             
+                            <label class="form-label">Phone Number *</label>                             
+                            <input type="tel" id="addPhone" class="form-control" required>                         
+                        </div>                     
+                    </div>                     
+                    <div class="form-group">                         
+                        <label class="form-label">Email Address *</label>                         
+                        <input type="email" id="addEmail" class="form-control" required>                     
+                    </div>                     
+                    <div class="form-group">                         
+                        <label class="form-label">Temporary Password *</label>                         
+                        <input type="password" id="addPassword" class="form-control" value="Mkb@1234" required>                         
+                        <small style="color:var(--text-muted)">Default: Mkb@1234. Student can change it later.</small>                     
+                    </div>                     
+                    <div class="form-row">                         
+                        <div class="form-group">                             
+                            <label class="form-label">Study Shift *</label>                             
+                            <select id="addShift" class="form-control" required>                                 
+                                <option value="Morning">Morning (6AM - 2PM)</option>                                 
+                                <option value="Evening">Evening (2PM - 11PM)</option>                                 
+                                <option value="Full Day">Full Day</option>                             
+                            </select>                         
+                        </div>                         
+                        <div class="form-group">                             
+                            <label class="form-label">Assign Seat</label>                             
+                            <input type="text" id="addSeat" class="form-control" placeholder="e.g. A-12">                         
+                        </div>                     
+                    </div>                 
+                </form>             
+            </div>             
+            <div class="modal-footer">                 
+                <button class="btn btn-secondary" id="cancelAddStudentBtn">Cancel</button>                 
+                <button class="btn btn-primary" id="saveStudentBtn">Save Student</button>             
+            </div>         
+        </div>     
+    </div>     
+    <div class="toast-container" id="toastContainer"></div>     
+    <script type="module" src="js/admin/dashboard.js"></script>     
+    <script type="module" src="js/admin/students.js"></script>     
+    <script type="module" src="js/admin/seats.js"></script>     
+    <script type="module" src="js/admin/fees.js"></script>     
+    <script type="module" src="js/admin/content.js"></script> 
+</body> 
+</html>

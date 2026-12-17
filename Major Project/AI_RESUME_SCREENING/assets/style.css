@@ -1,0 +1,32 @@
+[data-testid="stAppViewContainer"]{
+    background: #050816;
+    color: white;
+}
+
+[data-testid="stSidebar"]{
+    background: #111827;
+}
+
+.main-title{
+    font-size: 50px;
+    font-weight: bold;
+    color: white;
+}
+
+.subtitle{
+    font-size: 20px;
+    color: #9ca3af;
+}
+
+.metric-card{
+    background: rgba(255,255,255,0.05);
+    padding: 20px;
+    border-radius: 20px;
+    text-align: center;
+}
+
+.card{
+    background: rgba(255,255,255,0.05);
+    padding: 25px;
+    border-radius: 20px;
+}

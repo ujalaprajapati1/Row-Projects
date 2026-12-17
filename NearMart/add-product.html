@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>List Your Product - NearMart</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dark-mode.css">
+    <link rel="stylesheet" href="css/animations.css">
+</head>
+<body class="bg-gray-50 dark:bg-black text-gray-900 dark:text-white pb-16 lg:pb-0">
+
+    <!-- Sticky Navbar -->
+    <nav class="sticky-navbar w-full top-0 px-4 py-3 flex items-center justify-between border-b transition-all duration-300 z-50">
+        <div class="flex items-center gap-3">
+            <a href="index.html" class="text-2xl font-bold font-clash tracking-wide text-gradient-primary">
+                NearMart
+            </a>
+            <span class="bg-green-500/10 text-green-500 text-xs px-2.5 py-1 rounded-full font-bold">New Listing</span>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <button onclick="window.NearMartDarkMode.toggle()" class="theme-toggle-btn w-9 h-9 rounded-full flex justify-center items-center bg-white/25 dark:bg-white/5 hover:scale-105 transition-transform">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+            <a href="seller-dashboard.html" class="text-xs font-semibold hover:underline">Seller Dashboard</a>
+        </div>
+    </nav>
+
+    <!-- Form layout -->
+    <main class="max-w-4xl mx-auto py-12 px-4">
+        <div class="glass-card p-8 shadow-xl">
+            <div class="border-b pb-4 mb-6 dark:border-white/5">
+                <h1 class="text-2xl font-extrabold font-clash">Create New Listing</h1>
+                <p class="text-xs text-gray-500 mt-1">List your product. Listings require administrator verification before going public.</p>
+            </div>
+
+            <form id="add-product-form" class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-semibold" onsubmit="handleSubmitListing(event)">
+                
+                <!-- Info block -->
+                <div class="space-y-4">
+                    <div>
+                        <label class="block mb-1 text-gray-500">Product Name</label>
+                        <input type="text" id="prod-name" required placeholder="e.g. iPhone 13 Pro Max" 
+                               class="w-full p-2.5 border dark:border-white/10 rounded-xl bg-transparent outline-none text-sm">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block mb-1 text-gray-500">Price (₹)</label>
+                            <input type="number" id="prod-price" required placeholder="Price" 
+                                   class="w-full p-2.5 border dark:border-white/10 rounded-xl bg-transparent outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block mb-1 text-gray-500">Category</label>
+                            <select id="prod-cat" required class="w-full p-2.5 border dark:border-white/10 rounded-xl bg-white dark:bg-neutral-900 outline-none text-sm">
+                                <option value="📱 Electronics">📱 Electronics</option>
+                                <option value="🛋️ Furniture">🛋️ Furniture</option>
+                                <option value="📚 Books">📚 Books</option>
+                                <option value="👕 Fashion">👕 Fashion</option>
+                                <option value="🍔 Food">🍔 Food & Pickles</option>
+                                <option value="🔧 Services">🔧 Services</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block mb-1 text-gray-500">Description</label>
+                        <textarea id="prod-desc" required placeholder="Describe condition, size, warranty..." rows="4" 
+                                  class="w-full p-2.5 border dark:border-white/10 rounded-xl bg-transparent outline-none text-sm"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block mb-1 text-gray-500">Product Image Link / Drive Link</label>
+                        <input type="url" id="prod-img" required placeholder="https://images.unsplash.com/... or base64" 
+                               class="w-full p-2.5 border dark:border-white/10 rounded-xl bg-transparent outline-none text-sm">
+                    </div>
+                </div>
+
+                <!-- Location details map picker -->
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-gray-500">Select Location</label>
+                        <button type="button" onclick="getCurrentGeoLocation()" class="text-green-500 hover:underline">
+                            <i class="fa-solid fa-location-crosshairs mr-1"></i> Use GPS
+                        </button>
+                    </div>
+
+                    <!-- Autocomplete Input -->
+                    <div class="relative">
+                        <input type="text" id="loc-search" placeholder="Search address landmarks..." 
+                               class="w-full p-2.5 border border-green-500/35 rounded-xl bg-transparent outline-none text-sm font-bold">
+                    </div>
+
+                    <!-- Interactive Pin Map -->
+                    <div id="picker-map" class="h-44 w-full rounded-xl border dark:border-white/5 bg-gray-200 dark:bg-neutral-800 overflow-hidden"></div>
+                    <span class="text-[10px] text-gray-400 block text-center">Drop pin or click on map to set listing lat/lng coordinates.</span>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block mb-1 text-gray-500">Latitude</label>
+                            <input type="number" step="any" id="loc-lat" required placeholder="Latitude" 
+                                   class="w-full p-2.5 border dark:border-white/10 rounded-xl bg-transparent outline-none">
+                        </div>
+                        <div>
+                            <label class="block mb-1 text-gray-500">Longitude</label>
+                            <input type="number" step="any" id="loc-lng" required placeholder="Longitude" 
+                                   class="w-full p-2.5 border dark:border-white/10 rounded-xl bg-transparent outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="col-span-2">
+                            <label class="block mb-1 text-gray-500">Address Landmark</label>
+                            <input type="text" id="loc-landmark" placeholder="Near Rajiv Chowk" 
+                                   class="w-full p-2.5 border dark:border-white/10 rounded-xl bg-transparent outline-none">
+                        </div>
+                        <div>
+                            <label class="block mb-1 text-gray-500">Pincode</label>
+                            <input type="text" id="loc-pincode" required placeholder="110001" 
+                                   class="w-full p-2.5 border dark:border-white/10 rounded-xl bg-transparent outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit -->
+                <div class="md:col-span-2 pt-4">
+                    <button type="submit" id="submit-btn" class="w-full py-3.5 bg-gradient-to-r from-green-600 to-green-500 text-white font-bold text-sm rounded-xl flex justify-center items-center gap-2 hover:shadow-lg transition-all">
+                        Create Listing Review Request
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Bottom Nav -->
+    <div class="mobile-bottom-nav lg:hidden flex items-center justify-around border-t z-50">
+        <a href="index.html" class="flex flex-col items-center gap-0.5 text-gray-400">
+            <i class="fa-solid fa-house text-lg"></i>
+            <span class="text-[10px] font-bold">Home</span>
+        </a>
+        <a href="products.html" class="flex flex-col items-center gap-0.5 text-gray-400">
+            <i class="fa-solid fa-magnifying-glass text-lg"></i>
+            <span class="text-[10px] font-bold">Search</span>
+        </a>
+        <a href="map-view.html" class="flex flex-col items-center gap-0.5 text-gray-400">
+            <i class="fa-solid fa-map-location-dot text-lg"></i>
+            <span class="text-[10px] font-bold">Map</span>
+        </a>
+        <a href="add-product.html" class="flex flex-col items-center gap-0.5 text-green-500">
+            <i class="fa-solid fa-circle-plus text-lg"></i>
+            <span class="text-[10px] font-bold">Sell</span>
+        </a>
+        <a href="profile.html" class="flex flex-col items-center gap-0.5 text-gray-400">
+            <i class="fa-solid fa-user text-lg"></i>
+            <span class="text-[10px] font-bold">Profile</span>
+        </a>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/db.js"></script>
+    <script type="module" src="js/auth.js"></script>
+    <script type="module" src="js/products.js"></script>
+    <script type="module" src="js/maps.js"></script>
+    <script type="module" src="js/darkmode.js"></script>
+    
+    <script type="module">
+        import { Auth } from './js/auth.js';
+        import { Products } from './js/products.js';
+        import { Maps } from './js/maps.js';
+
+        let user = null;
+        let activePickerMap = null;
+        let pickerMarker = null;
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            if (!Auth.requireAuth('seller')) return;
+            user = Auth.getCurrentUser();
+
+            // Set default coordinates (Delhi) or GPS
+            let defaultLat = 28.6139;
+            let defaultLng = 77.2090;
+
+            const locStr = localStorage.getItem('NM_USER_LOCATION');
+            if (locStr) {
+                try {
+                    const parsed = JSON.parse(locStr);
+                    defaultLat = parsed.lat;
+                    defaultLng = parsed.lng;
+                } catch(e) {}
+            }
+
+            document.getElementById("loc-lat").value = defaultLat;
+            document.getElementById("loc-lng").value = defaultLng;
+
+            // Load Interactive Picker Map
+            setTimeout(async () => {
+                const engine = await Maps.init("picker-map", defaultLat, defaultLng, 14);
+                activePickerMap = Maps.mapInstance;
+
+                // Add search Autocomplete (for Google Maps)
+                Maps.initAutocomplete("loc-search", (res) => {
+                    document.getElementById("loc-lat").value = res.lat;
+                    document.getElementById("loc-lng").value = res.lng;
+                    document.getElementById("loc-pincode").value = res.pincode;
+                    
+                    const isGoogle = !!window.google?.maps && activePickerMap instanceof google.maps.Map;
+                    if (isGoogle) {
+                        activePickerMap.setCenter({ lat: res.lat, lng: res.lng });
+                        if (pickerMarker) pickerMarker.setMap(null);
+                        pickerMarker = new google.maps.Marker({
+                            position: { lat: res.lat, lng: res.lng },
+                            map: activePickerMap,
+                            draggable: true
+                        });
+                        pickerMarker.addListener('dragend', () => {
+                            const pos = pickerMarker.getPosition();
+                            document.getElementById("loc-lat").value = pos.lat();
+                            document.getElementById("loc-lng").value = pos.lng();
+                        });
+                    } else {
+                        activePickerMap.setView([res.lat, res.lng], 14);
+                        if (pickerMarker) activePickerMap.removeLayer(pickerMarker);
+                        pickerMarker = L.marker([res.lat, res.lng], { draggable: true }).addTo(activePickerMap);
+                        pickerMarker.on('dragend', (e) => {
+                            const pos = e.target.getLatLng();
+                            document.getElementById("loc-lat").value = pos.lat;
+                            document.getElementById("loc-lng").value = pos.lng;
+                        });
+                    }
+                });
+
+                // Attach click listeners to capture pins
+                const isGoogle = !!window.google?.maps && activePickerMap instanceof google.maps.Map;
+                if (isGoogle) {
+                    pickerMarker = new google.maps.Marker({
+                        position: { lat: defaultLat, lng: defaultLng },
+                        map: activePickerMap,
+                        draggable: true
+                    });
+                    
+                    activePickerMap.addListener('click', (e) => {
+                        const clicked = e.latLng;
+                        pickerMarker.setPosition(clicked);
+                        document.getElementById("loc-lat").value = clicked.lat();
+                        document.getElementById("loc-lng").value = clicked.lng();
+                    });
+
+                    pickerMarker.addListener('dragend', () => {
+                        const pos = pickerMarker.getPosition();
+                        document.getElementById("loc-lat").value = pos.lat();
+                        document.getElementById("loc-lng").value = pos.lng();
+                    });
+                } else {
+                    pickerMarker = L.marker([defaultLat, defaultLng], { draggable: true }).addTo(activePickerMap);
+                    
+                    activePickerMap.on('click', (e) => {
+                        const clicked = e.latlng;
+                        pickerMarker.setLatLng(clicked);
+                        document.getElementById("loc-lat").value = clicked.lat;
+                        document.getElementById("loc-lng").value = clicked.lng;
+                    });
+
+                    pickerMarker.on('dragend', (e) => {
+                        const pos = e.target.getLatLng();
+                        document.getElementById("loc-lat").value = pos.lat;
+                        document.getElementById("loc-lng").value = pos.lng;
+                    });
+                }
+            }, 300);
+        });
+
+        window.getCurrentGeoLocation = async function() {
+            window.showToast("Retrieving GPS coordinates...", "info");
+            try {
+                const pos = await NearMartUtils.getUserLocation();
+                document.getElementById("loc-lat").value = pos.lat;
+                document.getElementById("loc-lng").value = pos.lng;
+                
+                const isGoogle = !!window.google?.maps && activePickerMap instanceof google.maps.Map;
+                if (isGoogle) {
+                    activePickerMap.setCenter({ lat: pos.lat, lng: pos.lng });
+                    pickerMarker.setPosition({ lat: pos.lat, lng: pos.lng });
+                } else {
+                    activePickerMap.setView([pos.lat, pos.lng], 14);
+                    pickerMarker.setLatLng([pos.lat, pos.lng]);
+                }
+                window.showToast("GPS location coordinates synced!", "success");
+            } catch (e) {
+                window.showToast("Permission denied or browser timeout.", "error");
+            }
+        };
+
+        window.handleSubmitListing = async function(event) {
+            event.preventDefault();
+
+            const btn = document.getElementById("submit-btn");
+            const name = document.getElementById("prod-name").value.trim();
+            const price = Number(document.getElementById("prod-price").value);
+            const category = document.getElementById("prod-cat").value;
+            const desc = document.getElementById("prod-desc").value.trim();
+            const image = document.getElementById("prod-img").value.trim();
+            
+            const lat = Number(document.getElementById("loc-lat").value);
+            const lng = Number(document.getElementById("loc-lng").value);
+            const landmark = document.getElementById("loc-landmark").value.trim() || 'N/A';
+            const pincode = document.getElementById("loc-pincode").value.trim();
+            
+            btn.disabled = true;
+            btn.innerHTML = `<span class="spinner"></span> Creating Listing...`;
+
+            try {
+                const payload = {
+                    seller_name: user.full_name,
+                    seller_whatsapp: user.whatsapp_number,
+                    product_name: name,
+                    price: price,
+                    category: category,
+                    description: desc,
+                    location_address: landmark + ", Pin: " + pincode,
+                    location_landmark: landmark,
+                    location_pincode: pincode,
+                    location_city: "New Delhi",
+                    location_lat: lat,
+                    location_lng: lng,
+                    image_link: image
+                };
+
+                await Products.add(payload);
+                window.showToast("Listing request created! Awaiting admin approval.", "success");
+                
+                setTimeout(() => {
+                    window.location.href = "seller-dashboard.html";
+                }, 1500);
+
+            } catch (err) {
+                window.showToast("Error creating listing record: " + err.message, "error");
+                btn.disabled = false;
+                btn.innerHTML = `Create Listing Review Request`;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - NearMart</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dark-mode.css">
+    <link rel="stylesheet" href="../css/animations.css">
+</head>
+<body class="bg-gray-50 dark:bg-black text-gray-900 dark:text-white pb-16 lg:pb-0">
+
+    <!-- Admin Topbar -->
+    <nav class="sticky-navbar w-full top-0 px-4 py-3 flex items-center justify-between border-b transition-all duration-300 z-50">
+        <div class="flex items-center gap-3">
+            <a href="../index.html" class="text-2xl font-bold font-clash tracking-wide text-gradient-primary">
+                NearMart
+            </a>
+            <span class="bg-red-500/10 text-red-500 text-xs px-2.5 py-1 rounded-full font-bold">Admin Panel</span>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <button onclick="window.NearMartDarkMode.toggle()" class="theme-toggle-btn w-9 h-9 rounded-full flex justify-center items-center bg-white/25 dark:bg-white/5 hover:scale-105 transition-transform">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+            <button onclick="NearMartAuth.signOut()" class="text-xs font-bold text-red-500 hover:underline">Sign Out</button>
+        </div>
+    </nav>
+
+    <!-- Sidebar & Content Layout -->
+    <div class="max-w-7xl mx-auto py-8 px-4 flex flex-col lg:flex-row gap-8">
+        
+        <!-- Admin Navigation Column -->
+        <aside class="w-full lg:w-60 flex-shrink-0">
+            <div class="glass-card p-4 space-y-2 sticky top-20">
+                <a href="admin-dashboard.html" class="flex items-center gap-3 px-4 py-3 bg-green-500 text-white rounded-xl font-bold text-xs">
+                    <i class="fa-solid fa-gauge text-base"></i> Dashboard Stats
+                </a>
+                <a href="admin-products.html" class="flex items-center gap-3 px-4 py-3 hover:bg-green-500/10 rounded-xl text-gray-500 dark:text-gray-300 font-bold text-xs transition-colors">
+                    <i class="fa-solid fa-boxes-packing text-base text-green-500"></i> Moderate Products
+                </a>
+                <a href="admin-users.html" class="flex items-center gap-3 px-4 py-3 hover:bg-green-500/10 rounded-xl text-gray-500 dark:text-gray-300 font-bold text-xs transition-colors">
+                    <i class="fa-solid fa-users-gear text-base text-green-500"></i> Manage Users
+                </a>
+                <a href="admin-reviews.html" class="flex items-center gap-3 px-4 py-3 hover:bg-green-500/10 rounded-xl text-gray-500 dark:text-gray-300 font-bold text-xs transition-colors">
+                    <i class="fa-solid fa-comments text-base text-green-500"></i> Moderate Reviews
+                </a>
+                <a href="admin-settings.html" class="flex items-center gap-3 px-4 py-3 hover:bg-green-500/10 rounded-xl text-gray-500 dark:text-gray-300 font-bold text-xs transition-colors">
+                    <i class="fa-solid fa-gears text-base text-green-500"></i> Platform Settings
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Stats Panel -->
+        <main class="flex-1 space-y-8">
+            <div class="border-b pb-6 dark:border-white/5">
+                <h1 class="text-3xl font-extrabold font-clash">Analytics Dashboard</h1>
+                <p class="text-sm text-gray-500 mt-1">Platform overview metrics and database activity trends.</p>
+            </div>
+
+            <!-- Stats grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="glass-card p-5">
+                    <span class="text-xs text-gray-500 block uppercase font-bold tracking-wider">Total Products</span>
+                    <span id="stat-products" class="text-3xl font-extrabold mt-1 block">0</span>
+                </div>
+                <div class="glass-card p-5 border-l-4 border-yellow-500">
+                    <span class="text-xs text-gray-500 block uppercase font-bold tracking-wider">Pending Review</span>
+                    <span id="stat-pending" class="text-3xl font-extrabold mt-1 block">0</span>
+                </div>
+                <div class="glass-card p-5 border-l-4 border-blue-500">
+                    <span class="text-xs text-gray-500 block uppercase font-bold tracking-wider">Total Users</span>
+                    <span id="stat-users" class="text-3xl font-extrabold mt-1 block">0</span>
+                </div>
+                <div class="glass-card p-5 border-l-4 border-purple-500">
+                    <span class="text-xs text-gray-500 block uppercase font-bold tracking-wider">Connected Leads</span>
+                    <span id="stat-leads" class="text-3xl font-extrabold mt-1 block">0</span>
+                </div>
+            </div>
+
+            <!-- Chart.js Graphics Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Doughnut category -->
+                <div class="glass-card p-6 space-y-4">
+                    <h3 class="font-bold text-sm uppercase tracking-wider text-gray-500"><i class="fa-solid fa-chart-pie mr-2 text-green-500"></i> Listings By Category</h3>
+                    <div class="h-64 relative flex items-center justify-center">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Line volume trends -->
+                <div class="glass-card p-6 space-y-4">
+                    <h3 class="font-bold text-sm uppercase tracking-wider text-gray-500"><i class="fa-solid fa-chart-line mr-2 text-green-500"></i> Listing Volume Growth</h3>
+                    <div class="h-64 relative flex items-center justify-center">
+                        <canvas id="volumeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- PWA Bottom Nav -->
+    <div class="mobile-bottom-nav lg:hidden flex items-center justify-around border-t z-50">
+        <a href="admin-dashboard.html" class="flex flex-col items-center gap-0.5 text-green-500">
+            <i class="fa-solid fa-gauge text-lg"></i>
+            <span class="text-[10px] font-bold">Stats</span>
+        </a>
+        <a href="admin-products.html" class="flex flex-col items-center gap-0.5 text-gray-400">
+            <i class="fa-solid fa-boxes-packing text-lg"></i>
+            <span class="text-[10px] font-bold">Catalog</span>
+        </a>
+        <a href="admin-users.html" class="flex flex-col items-center gap-0.5 text-gray-400">
+            <i class="fa-solid fa-users text-lg"></i>
+            <span class="text-[10px] font-bold">Users</span>
+        </a>
+        <a href="admin-settings.html" class="flex flex-col items-center gap-0.5 text-gray-400">
+            <i class="fa-solid fa-gears text-lg"></i>
+            <span class="text-[10px] font-bold">Settings</span>
+        </a>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script src="../js/config.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/db.js"></script>
+    <script type="module" src="../js/auth.js"></script>
+    <script type="module" src="../js/admin.js"></script>
+    <script type="module" src="../js/darkmode.js"></script>
+
+    <script type="module">
+        import { Admin } from '../js/admin.js';
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            if (!Admin.checkSession()) return;
+
+            const stats = await Admin.getStats();
+
+            // Populate text values
+            document.getElementById("stat-products").textContent = stats.totalProducts;
+            document.getElementById("stat-pending").textContent = stats.pendingProducts;
+            document.getElementById("stat-users").textContent = stats.totalUsers;
+            document.getElementById("stat-leads").textContent = stats.totalInquiries;
+
+            // Render Charts
+            Admin.renderCharts(stats);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ujala Prajapati · AI/ML engineer</title>
+  <!-- Font Awesome 6 (free) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* ---------- premium soft gradient background ---------- */
+    body {
+      background: linear-gradient(145deg, #f6f5fc 0%, #f0eff9 100%);
+      color: #1a1a2c;
+      line-height: 1.5;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    /* ---------- glassmorphism + blur ---------- */
+    .glass, .navbar, .card, .skill-card, .project-card, .blog-card, 
+    .service-card, .fact-card, .testimonial-card, .timeline-item, 
+    .contact-form input, .contact-form textarea, .footer {
+      background: rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.1), 0 8px 24px -8px rgba(0, 20, 40, 0.1);
+    }
+
+    /* sticky glass navbar */
+    .navbar {
+      position: sticky;
+      top: 1rem;
+      z-index: 100;
+      max-width: 1300px;
+      margin: 0 auto 1rem;
+      border-radius: 3rem;
+      padding: 0.7rem 2rem;
+      transition: all 0.3s;
+    }
+    .navbar-scrolled {
+      backdrop-filter: blur(16px);
+      background: rgba(255, 255, 255, 0.45);
+      box-shadow: 0 25px 40px -14px rgba(106, 90, 205, 0.2);
+    }
+
+    .nav-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo a {
+      font-weight: 700;
+      font-size: 1.7rem;
+      background: linear-gradient(130deg, #2a2a4e, #5f3dc3);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-decoration: none;
+    }
+
+    .nav-menu {
+      display: flex;
+      gap: 1.2rem;
+      align-items: center;
+      list-style: none;
+      transition: 0.2s;
+    }
+    .nav-menu li a {
+      text-decoration: none;
+      font-weight: 500;
+      color: #1e1e2e;
+      padding: 0.4rem 0.6rem;
+      border-radius: 2rem;
+      transition: 0.3s ease;
+      position: relative;
+    }
+    /* underline hover animation */
+    .nav-menu li a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background: #5f3dc3;
+      transition: 0.3s ease;
+      transform: translateX(-50%);
+    }
+    .nav-menu li a:hover::after,
+    .nav-menu li a.active::after {
+      width: 70%;
+    }
+    .nav-menu li a:hover {
+      background: rgba(255,255,255,0.5);
+    }
+    .resume-btn {
+      background: linear-gradient(145deg, #5f3dc3, #3c2a8c) !important;
+      color: white !important;
+      padding: 0.6rem 1.5rem !important;
+      border-radius: 3rem !important;
+      box-shadow: 0 8px 18px -6px #5f3dc3;
+      transition: 0.3s !important;
+    }
+    .resume-btn:hover {
+      transform: scale(1.02);
+      box-shadow: 0 12px 26px -6px #6d4fc9;
+    }
+    .resume-btn::after { display: none; }
+
+    .hamburger {
+      display: none;
+      font-size: 2rem;
+      cursor: pointer;
+    }
+
+    /* container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.8rem;
+    }
+    section {
+      padding: 5.5rem 0 4rem;
+      scroll-margin-top: 5rem;
+    }
+
+    /* headings */
+    h2 {
+      font-size: 2.6rem;
+      font-weight: 600;
+      margin-bottom: 2.5rem;
+      background: linear-gradient(145deg, #1e1e32, #5f3dc3);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.02em;
+    }
+
+    /* ---------- cards ---------- */
+    .card, .skill-card, .project-card, .blog-card, .service-card, .fact-card, .testimonial-card {
+      border-radius: 2.2rem;
+      padding: 2rem 1.5rem;
+      transition: all 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.5);
+    }
+    .card:hover, .skill-card:hover, .project-card:hover, .blog-card:hover, 
+    .service-card:hover, .fact-card:hover, .testimonial-card:hover {
+      transform: translateY(-10px) scale(1.01);
+      box-shadow: 0 35px 50px -20px rgba(95, 61, 195, 0.4);
+      border-color: rgba(255,255,255,0.8);
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    /* progress indicator (scroll bar) */
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      width: 0%;
+      background: linear-gradient(90deg, #5f3dc3, #a58bff);
+      z-index: 999;
+      transition: width 0.1s;
+    }
+
+    /* hero */
+    .hero-grid {
+      display: flex;
+      align-items: center;
+      gap: 4rem;
+      flex-wrap: wrap;
+    }
+    .hero-content { flex: 1 1 350px; }
+    .hero-content h1 {
+      font-size: 3.8rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .role {
+      font-size: 1.6rem;
+      background: linear-gradient(130deg, #3e2c7a, #5f3dc3);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 500;
+      margin: 0.3rem 0 1rem;
+    }
+    .hero-image {
+      flex: 0 0 280px;
+    }
+    .profile-placeholder {
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #c9bfff, #a58bff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 6px solid rgba(255,255,255,0.4);
+      transition: transform 0.5s ease;
+      box-shadow: 0 30px 40px -16px #5f3dc3;
+    }
+    .profile-placeholder:hover {
+      transform: scale(1.02);
+    }
+    .profile-placeholder i {
+      font-size: 7rem;
+      color: #2b2352;
+      opacity: 0.7;
+    }
+    .profile-placeholder img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:50%;
+}
+    .btn-group {
+      display: flex;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      margin: 2rem 0 1.8rem;
+    }
+    .btn {
+      padding: 0.8rem 2.4rem;
+      border-radius: 3rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: 0.4s ease;
+      background: rgba(255,255,255,0.4);
+      backdrop-filter: blur(6px);
+      border: 1px solid white;
+      color: #1e1e2e;
+    }
+    .btn-primary {
+      background: linear-gradient(145deg, #5f3dc3, #3c2a8c);
+      color: white;
+      border: none;
+      box-shadow: 0 10px 20px -8px #5f3dc3;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(145deg, #7259cf, #4e38a3);
+      transform: scale(1.03);
+      box-shadow: 0 20px 30px -10px #6f4ed8;
+    }
+    .btn-outline:hover {
+      background: white;
+      transform: translateY(-4px);
+    }
+    .social-links a {
+      font-size: 2rem;
+      margin-right: 1.5rem;
+      color: #3b2e5e;
+      transition: 0.3s;
+      display: inline-block;
+    }
+    .social-links a:hover {
+      transform: translateY(-5px);
+      text-shadow: 0 0 12px #8a72e0;
+      color: #5f3dc3;
+    }
+
+    /* skills grid with progress */
+    .skills-category { margin: 2rem 0 1rem; }
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px,1fr));
+      gap: 1.8rem;
+    }
+    .skill-card { text-align: left; }
+    .skill-icon { font-size: 2.2rem; margin-bottom: 0.8rem; color: #5f3dc3; }
+    .skill-name { font-weight: 600; }
+    .progress-bar {
+      background: rgba(255,255,255,0.5);
+      height: 8px;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 0.6rem;
+    }
+    .progress-fill {
+      height: 8px;
+      background: linear-gradient(90deg, #5f3dc3, #9c88ff);
+      border-radius: 12px;
+      width: 0%;
+    }
+
+    /* projects grid */
+    .projects-grid, .blog-grid, .services-grid, .facts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px,1fr));
+      gap: 2rem;
+    }
+    .project-img {
+      width: 100%;
+      height: 150px;
+      background: rgba(220, 210, 255, 0.5);
+      border-radius: 1.5rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      color: #3e2c6b;
+      transition: 0.4s;
+      overflow: hidden;
+    }
+    .project-card:hover .project-img {
+      transform: scale(0.98);
+    }
+    .tech-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1rem 0 0.8rem;
+    }
+    .tech-tags span {
+      background: rgba(95, 61, 195, 0.2);
+      backdrop-filter: blur(4px);
+      padding: 0.3rem 1rem;
+      border-radius: 2rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #3c2a6b;
+    }
+    .github-link {
+      color: #5f3dc3;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    /* timeline */
+    .timeline {
+      position: relative;
+      padding-left: 2.5rem;
+    }
+    .timeline-item {
+      position: relative;
+      padding: 1.5rem 2rem;
+      margin-bottom: 2rem;
+      border-radius: 2rem;
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(8px);
+      border-left: 6px solid #9b87ff;
+    }
+    .timeline-date { font-weight: 600; color: #5f3dc3; }
+
+    /* testimonial slider */
+    .slider-container {
+      overflow: hidden;
+      padding: 1rem 0;
+    }
+    .testimonials-track {
+      display: flex;
+      transition: transform 0.4s ease;
+      gap: 1.5rem;
+    }
+    .testimonial-card {
+      flex: 0 0 300px;
+      padding: 2rem 1.8rem;
+      background: rgba(255,255,255,0.25);
+      border-radius: 2rem;
+    }
+    .slider-btn {
+      background: rgba(255,255,255,0.4);
+      backdrop-filter: blur(6px);
+      border: 1px solid white;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      margin: 1rem 1rem 0 0;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .slider-btn:hover { background: white; transform: scale(1.07);}
+
+    /* contact form */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 3rem;
+    }
+    .contact-form input, .contact-form textarea {
+      width: 100%;
+      padding: 1rem 1.5rem;
+      border-radius: 3rem;
+      border: none;
+      background: rgba(255,255,255,0.3);
+      backdrop-filter: blur(6px);
+      margin-bottom: 1.2rem;
+      font-size: 1rem;
+      border: 1px solid rgba(255,255,255,0.5);
+      transition: 0.2s;
+    }
+    .contact-form input:focus, .contact-form textarea:focus {
+      outline: none;
+      border-color: #9c88ff;
+      background: rgba(255,255,255,0.5);
+    }
+    .contact-form button {
+      background: linear-gradient(145deg, #5f3dc3, #3c2a8c);
+      border: none;
+      padding: 1rem 2.5rem;
+      border-radius: 3rem;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .contact-form button:hover {
+      transform: scale(1.02);
+      box-shadow: 0 12px 26px -6px #5f3dc3;
+    }
+
+    /* footer */
+    .footer {
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(12px);
+      padding: 2.5rem 0;
+      border-radius: 3rem 3rem 0 0;
+      margin-top: 4rem;
+    }
+    .footer-content {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .back-to-top {
+      background: #5f3dc3;
+      color: white;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: none;
+      font-size: 1.3rem;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 8px 16px #b5a2ff;
+    }
+    .back-to-top:hover {
+      transform: translateY(-8px);
+      background: #7259cf;
+    }
+
+    /* scroll reveal (initial hidden) */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: all 0.8s cubic-bezier(0.2, 0.9, 0.1, 1);
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* mobile */
+    @media (max-width: 800px) {
+      .nav-menu { display: none; flex-direction: column; background: rgba(255,255,255,0.3); backdrop-filter: blur(20px); border-radius: 2rem; padding: 1.5rem; width: 100%; }
+      .nav-menu.active { display: flex; }
+      .hamburger { display: block; }
+      .hero-grid { justify-content: center; text-align: center; }
+      .contact-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <!-- glass navbar -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <div class="logo"><a href="#">Ujala.</a></div>
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="#home" class="nav-link">Home</a></li>
+        <li><a href="#about" class="nav-link">About</a></li>
+        <li><a href="#skills" class="nav-link">Skills</a></li>
+        <li><a href="#projects" class="nav-link">Projects</a></li>
+        <li><a href="#blog" class="nav-link">Blog</a></li>
+        <li><a href="#timeline" class="nav-link">Timeline</a></li>
+        <li><a href="#services" class="nav-link">Services</a></li>
+        <li><a href="#contact" class="nav-link">Contact</a></li>
+        <!-- RESUME LINK: Is 'href' attribute mein apni resume ka link lagayein (Google Drive, Dropbox, ya direct PDF link) -->
+        <li><a href="https://drive.google.com/file/d/1T7lolYqHdlyEylnqnU088FZSzx5stVpS/view?usp=drive_link" class="resume-btn">Resume</a></li>
+      </ul>
+      <div class="hamburger" id="hamburger"><i class="fas fa-bars"></i></div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- HERO SECTION -->
+    <section id="home">
+      <div class="container hero-grid">
+        <div class="hero-content reveal">
+          <h1>Ujala Prajapati</h1>
+          <div class="role">Data Science & AI/ML Enthusiast</div>
+          <p style="font-size:1.2rem; color:#2d2652;">BCA student · passionate about AI, ML & analytics. Goal: become an AI/ML engineer, turning data into actionable insights.</p>
+          <div class="btn-group">
+            <a href="#projects" class="btn btn-primary">View Projects</a>
+            <!-- DOWNLOAD RESUME LINK: Yahan apni resume ka download link lagayein (Google Drive direct link, etc.) -->
+            <a href="https://drive.google.com/file/d/1T7lolYqHdlyEylnqnU088FZSzx5stVpS/view?usp=drive_link" class="btn btn-outline">Download Resume</a>
+          </div>
+          <div class="social-links">
+            <!-- SOCIAL MEDIA LINKS: Niche diye gaye '#' ko apne social media profile links se replace karein -->
+            <a href="https://www.linkedin.com/in/ujala-prajapati-1465212b0/" target="_blank"><i class="fab fa-linkedin"></i></a>
+            <a href="https://github.com/ujalaprajapati1" target="_blank"><i class="fab fa-github"></i></a>
+            <a href="https://www.kaggle.com/riseon21" target="_blank"><i class="fab fa-kaggle"></i></a>
+            <a href="https://www.instagram.com/riseon21/" target="_blank"><i class="fab fa-instagram"></i></a>
+          </div>
+        </div>
+        <div class="hero-image reveal">
+          <!-- PROFILE PHOTO: Is div ke andar 'background-image' property CSS mein update karein. Niche style block mein 'background: url()' mein apni photo ka URL lagayein. -->
+          <div class="profile-placeholder">
+             <img src="images/ujala-photo.jpeg" alt="Ujala">
+</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section id="about">
+      <div class="container">
+        <h2>About</h2>
+        <div class="card reveal" style="max-width:900px; padding:2.5rem;">
+          <p style="font-size:1.3rem; font-weight:300;">A data science fresher with hands-on experience in Python, data analytics, ML and computer vision. Skilled in data cleaning, EDA, visualization, predictive modeling. Strong problem‑solving mindset, passionate about turning data into insights. ⚡</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS SECTION -->
+    <section id="skills">
+      <div class="container">
+        <h2>Skills</h2>
+        <div class="skills-category"><h3>📊 Technical</h3></div>
+        <div class="skills-grid">
+          <div class="skill-card reveal"><i class="fab fa-python skill-icon"></i><div class="skill-name">Python</div><div class="progress-bar"><div class="progress-fill" style="width:92%"></div></div></div>
+          <div class="skill-card reveal"><span class="skill-icon">🐼</span><div class="skill-name">Pandas</div><div class="progress-bar"><div class="progress-fill" style="width:88%"></div></div></div>
+          <div class="skill-card reveal"><span class="skill-icon">🔢</span><div class="skill-name">NumPy</div><div class="progress-bar"><div class="progress-fill" style="width:87%"></div></div></div>
+          <div class="skill-card reveal"><span class="skill-icon">📈</span><div class="skill-name">Matplotlib</div><div class="progress-bar"><div class="progress-fill" style="width:80%"></div></div></div>
+          <div class="skill-card reveal"><span class="skill-icon">🤖</span><div class="skill-name">Scikit-learn</div><div class="progress-bar"><div class="progress-fill" style="width:78%"></div></div></div>
+          <div class="skill-card reveal"><span class="skill-icon">👁️</span><div class="skill-name">OpenCV</div><div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div></div>
+          <div class="skill-card reveal"><span class="skill-icon">🧹</span><div class="skill-name">Data Cleaning/EDA</div><div class="progress-bar"><div class="progress-fill" style="width:90%"></div></div></div>
+          <div class="skill-card reveal"><span class="skill-icon">📊</span><div class="skill-name">Power BI / Excel</div><div class="progress-bar"><div class="progress-fill" style="width:70%"></div></div></div>
+          <div class="skill-card reveal"><span class="skill-icon">🗄️</span><div class="skill-name">MySQL</div><div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div></div>
+          <div class="skill-card reveal"><i class="fab fa-github skill-icon"></i><div class="skill-name">GitHub</div><div class="progress-bar"><div class="progress-fill" style="width:85%"></div></div></div>
+          <div class="skill-card reveal"><span class="skill-icon">📓</span><div class="skill-name">Jupyter / VS Code</div><div class="progress-bar"><div class="progress-fill" style="width:95%"></div></div></div>
+        </div>
+        <div class="skills-category"><h3>🧠 Soft</h3></div>
+        <div class="skills-grid">
+          <div class="skill-card reveal"><span class="skill-icon">💬</span><div class="skill-name">Communication</div><div class="progress-bar"><div class="progress-fill" style="width:85%"></div></div></div>
+          <div class="skill-card reveal"><span class="skill-icon">⚡</span><div class="skill-name">Problem Solving</div><div class="progress-bar"><div class="progress-fill" style="width:93%"></div></div></div>
+          <div class="skill-card reveal"><span class="skill-icon">🔎</span><div class="skill-name">Analytical Thinking</div><div class="progress-bar"><div class="progress-fill" style="width:90%"></div></div></div>
+          <div class="skill-card reveal"><span class="skill-icon">🤝</span><div class="skill-name">Teamwork</div><div class="progress-bar"><div class="progress-fill" style="width:82%"></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS SECTION -->
+    <section id="projects">
+      <div class="container">
+        <h2>Projects</h2>
+        <div class="projects-grid">
+          <!-- PROJECT 1: House Price Prediction -->
+          <div class="project-card reveal">
+            <!-- PROJECT IMAGE 1: Is 'img' tag mein 'src' attribute mein apni image ka URL lagayein. Agar nahi hai to placeholder rahega. -->
+            <div class="project-img"><i class="fas fa-chart-line"></i></div>
+            <h3>House Price Prediction</h3>
+            <p>Linear Regression, feature eng.</p>
+            <div class="tech-tags"><span>Python</span><span>sklearn</span></div>
+            <!-- PROJECT GITHUB LINK 1: Is 'href' mein apne project ka GitHub link lagayein -->
+            <a href="https://github.com/ujalaprajapati1/House-Price-Predictor-using-python.git" class="github-link" target="_blank"><i class="fab fa-github"></i> code</a>
+          </div>
+          <!-- PROJECT 2: Zomato Data Analysis -->
+          <div class="project-card reveal">
+            <div class="project-img"><i class="fas fa-utensils"></i></div>
+            <h3>Zomato Data Analysis</h3>
+            <p>EDA, visual insights</p>
+            <div class="tech-tags"><span>Pandas</span><span>Plotly</span></div>
+            <!-- PROJECT GITHUB LINK 2 -->
+            <a href="https://github.com/ujalaprajapati1/Zomato-Project.git" class="github-link" target="_blank"><i class="fab fa-github"></i> code</a>
+          </div>
+          <!-- PROJECT 3: Face Eye Smile Detection -->
+          <div class="project-card reveal">
+            <div class="project-img"><i class="far fa-smile"></i></div>
+            <h3>Face Eye Smile Detection</h3>
+            <p>OpenCV + Haar cascades</p>
+            <div class="tech-tags"><span>OpenCV</span></div>
+            <!-- PROJECT GITHUB LINK 3 -->
+            <a href="https://github.com/ujalaprajapati1/face-eye-smile-detection.git" class="github-link" target="_blank"><i class="fab fa-github"></i> code</a>
+          </div>
+          <!-- PROJECT 4: Camera Software -->
+          <div class="project-card reveal">
+            <div class="project-img"><i class="fas fa-camera"></i></div>
+            <h3>Camera Software</h3>
+            <p>capture / video recording</p>
+            <div class="tech-tags"><span>OpenCV</span><span>tkinter</span></div>
+            <!-- PROJECT GITHUB LINK 4 -->
+            <a href="https://github.com/ujalaprajapati1/Camera-Software.git" class="github-link" target="_blank"><i class="fab fa-github"></i> code</a>
+          </div>
+          <!-- PROJECT 5: Colour to Grayscale -->
+          <div class="project-card reveal">
+            <div class="project-img"><i class="fas fa-palette"></i></div>
+            <h3>Intelligent Surveillance Alert System</h3>
+            <p>Motion detection + Alert system</p>
+            <div class="tech-tags"><span>OpenCV</span><span>NumPy</span></div>
+            <!-- PROJECT GITHUB LINK 5 -->
+            <a href="https://github.com/ujalaprajapati1/Intelligent-Surveillance-Alert-System.git" class="github-link" target="_blank"><i class="fab fa-github"></i> code</a>
+          </div>
+          <!-- PROJECT 5: Colour to Grayscale -->
+          <div class="project-card reveal">
+            <div class="project-img"><i class="fas fa-palette"></i></div>
+            <h3>Colour to Grayscale</h3>
+            <p>image conversion tool</p>
+            <div class="tech-tags"><span>OpenCV</span><span>NumPy</span></div>
+            <!-- PROJECT GITHUB LINK 5 -->
+            <a href="https://github.com/ujalaprajapati1/Color-To-Gray-Image-Converter.git" class="github-link" target="_blank"><i class="fab fa-github"></i> code</a>
+          </div>
+
+          <!-- PROJECT 6: Receipt Management -->
+          <div class="project-card reveal">
+            <div class="project-img"><i class="fas fa-receipt"></i></div>
+            <h3>Receipt Management</h3>
+            <p>Excel based storage</p>
+            <div class="tech-tags"><span>Excel</span><span>VBA</span></div>
+            <!-- PROJECT GITHUB LINK 6 -->
+            <a href="https://github.com/ujalaprajapati1/Reciept-Management-System.git" class="github-link" target="_blank"><i class="fab fa-github"></i> code</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOG SECTION -->
+    <section id="blog">
+      <div class="container">
+        <h2>Blog</h2>
+        <div class="blog-grid">
+          <div class="blog-card reveal"><i class="fas fa-robot fa-2x"></i><h3>AI/ML learning diary</h3><p>first kaggle notebook</p></div>
+          <div class="blog-card reveal"><i class="fas fa-chart-simple fa-2x"></i><h3>EDA tips & tricks</h3><p>quick insight extraction</p></div>
+          <div class="blog-card reveal"><i class="fas fa-database fa-2x"></i><h3>Kaggle experience</h3><p>lessons from top solvers</p></div>
+          <div class="blog-card reveal"><i class="fas fa-code fa-2x"></i><h3>Project diaries</h3><p>CV mini project</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIMELINE SECTION -->
+    <section id="timeline">
+      <div class="container">
+        <h2>Journey</h2>
+        <div class="timeline">
+          <div class="timeline-item reveal"><span class="timeline-date">2020</span><h3>Class X</h3></div>
+          <div class="timeline-item reveal"><span class="timeline-date">2022</span><h3>Class XII</h3></div>
+          <div class="timeline-item reveal"><span class="timeline-date">2023-26</span><h3>BCA (Data Science)</h3></div>
+          <div class="timeline-item reveal"><span class="timeline-date">2023</span><h3>IT Internship</h3></div>
+          <div class="timeline-item reveal"><span class="timeline-date">2024-25</span><h3>Certifications · ML/Data</h3></div>
+          <div class="timeline-item reveal"><span class="timeline-date">2024-25</span><h3>Data Science Projects</h3></div>
+          <div class="timeline-item reveal"><span class="timeline-date">Future</span><h3>AI/ML Engineer</h3></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICES SECTION -->
+    <section id="services">
+      <div class="container">
+        <h2>Services</h2>
+        <div class="services-grid">
+          <div class="service-card reveal"><i class="fas fa-file-alt fa-2x"></i><h3>Resume Writing</h3></div>
+          <div class="service-card reveal"><i class="fas fa-chart-pie fa-2x"></i><h3>Data Analysis Projects</h3></div>
+          <div class="service-card reveal"><i class="fas fa-brain fa-2x"></i><h3>ML Model Dev</h3></div>
+          <div class="service-card reveal"><i class="fas fa-table fa-2x"></i><h3>Excel Dashboards</h3></div>
+          <div class="service-card reveal"><i class="fas fa-eye fa-2x"></i><h3>Computer Vision Mini</h3></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FUN FACTS SECTION -->
+    <section id="funfacts" style="padding:3rem 0;">
+      <div class="container">
+        <h2>⚡ fun facts</h2>
+        <div class="facts-grid">
+          <div class="fact-card reveal"><i class="fas fa-robot fa-2x"></i><h4>exploring AI tools</h4></div>
+          <div class="fact-card reveal"><i class="fas fa-tv fa-2x"></i><h4>tech content</h4></div>
+          <div class="fact-card reveal"><i class="fas fa-laptop-code fa-2x"></i><h4>coding projects</h4></div>
+          <div class="fact-card reveal"><i class="fas fa-database fa-2x"></i><h4>learning datasets</h4></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS SECTION -->
+    <section id="testimonials">
+      <div class="container">
+        <h2>Kind words</h2>
+        <div class="slider-container">
+          <div class="testimonials-track" id="testimonialTrack">
+            <div class="testimonial-card"><i class="fas fa-user-circle fa-3x"></i><p>“Ujala is a brilliant analyst.”</p><span>- mentor</span></div>
+            <div class="testimonial-card"><i class="fas fa-user-circle fa-3x"></i><p>“Great teamwork & insight.”</p><span>- intern peer</span></div>
+            <div class="testimonial-card"><i class="fas fa-user-circle fa-3x"></i><p>“Passionate about ML.”</p><span>- prof</span></div>
+            <div class="testimonial-card"><i class="fas fa-user-circle fa-3x"></i><p>“Delivers clean code.”</p><span>- client</span></div>
+          </div>
+        </div>
+        <button class="slider-btn" id="prevTest"><i class="fas fa-chevron-left"></i></button>
+        <button class="slider-btn" id="nextTest"><i class="fas fa-chevron-right"></i></button>
+      </div>
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section id="contact">
+      <div class="container contact-grid">
+        <div class="reveal">
+          <h2>Let's collaborate</h2>
+          <!-- APNA EMAIL AUR PHONE NUMBER YAHAN UPDATE KAREIN -->
+          <p><i class="fas fa-envelope"></i> ujalaprajapati04112003@gmail.com</p>
+          <p><i class="fas fa-phone"></i> +91 8009496403</p>
+          <div class="social-links">
+            <a href="https://www.linkedin.com/in/ujala-prajapati-1465212b0/" target="_blank"><i class="fab fa-linkedin"></i></a>
+            <a href="https://github.com/ujalaprajapati1" target="_blank"><i class="fab fa-github"></i></a>
+          </div>
+        </div>
+        <div class="contact-form reveal">
+          <!-- CONTACT FORM: Yahan form action ya backend link nahi hai, aap apne form handling ke according action URL add kar sakte hain -->
+          <input type="text" placeholder="Your name"><br>
+          <input type="email" placeholder="Email"><br>
+          <textarea rows="4" placeholder="Message"></textarea><br>
+          <button>Send message</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <div>© 2026 Ujala Prajapati · AI/ML engineer</div>
+      <div><button class="back-to-top" id="backToTop"><i class="fas fa-arrow-up"></i></button></div>
+    </div>
+  </footer>
+
+  <script>
+    // smooth + mobile
+    const hamburger = document.getElementById('hamburger');
+    const navMenu = document.getElementById('navMenu');
+    hamburger.addEventListener('click', ()=> navMenu.classList.toggle('active'));
+
+    // active link highlight & smooth scroll
+    const navLinks = document.querySelectorAll('.nav-link');
+    navLinks.forEach(link => {
+      link.addEventListener('click', (e)=>{
+        e.preventDefault();
+        const target = document.getElementById(link.getAttribute('href').substring(1));
+        if(target) window.scrollTo({ top: target.offsetTop - 70, behavior: 'smooth' });
+        navMenu.classList.remove('active');
+      });
+    });
+
+    // scroll active link
+    const sections = document.querySelectorAll('section[id]');
+    window.addEventListener('scroll', ()=>{
+      let current = '';
+      sections.forEach(s => {
+        const top = s.offsetTop - 90;
+        if(window.scrollY >= top && window.scrollY < top + s.offsetHeight) current = s.getAttribute('id');
+      });
+      navLinks.forEach(l => { l.classList.remove('active'); if(l.getAttribute('href').substring(1) === current) l.classList.add('active'); });
+    });
+
+    // back to top
+    document.getElementById('backToTop').addEventListener('click', ()=> window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    // progress bar
+    const progress = document.getElementById('progress-bar');
+    window.addEventListener('scroll', ()=>{
+      const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+      const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      progress.style.width = (winScroll / height) * 100 + '%';
+    });
+
+    // testimonial slider
+    const track = document.getElementById('testimonialTrack');
+    const prev = document.getElementById('prevTest');
+    const next = document.getElementById('nextTest');
+    let pos = 0;
+    next.addEventListener('click', ()=>{
+      pos = Math.min(pos + 324, track.scrollWidth - track.parentElement.offsetWidth);
+      track.style.transform = `translateX(-${pos}px)`;
+    });
+    prev.addEventListener('click', ()=>{
+      pos = Math.max(pos - 324, 0);
+      track.style.transform = `translateX(-${pos}px)`;
+    });
+
+    // scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    function revealCheck() {
+      reveals.forEach(el => {
+        const winH = window.innerHeight;
+        const top = el.getBoundingClientRect().top;
+        if(top < winH - 70) el.classList.add('active');
+      });
+    }
+    window.addEventListener('scroll', revealCheck);
+    window.addEventListener('load', revealCheck);
+
+    // navbar blur on scroll
+    window.addEventListener('scroll', ()=> {
+      const nav = document.getElementById('navbar');
+      if(window.scrollY > 20) nav.classList.add('navbar-scrolled');
+      else nav.classList.remove('navbar-scrolled');
+    });
+  </script>
+  <!-- INSTRUCTIONS: 
+       1. PROFILE PHOTO: CSS mein '.profile-placeholder' ki background-image property update karein (style section mein line 213 ke around). 
+          Ya is div mein inline style laga kar photo URL daal sakte hain.
+       2. RESUME LINK: Navbar mein 'Resume' button ke href mein apni resume ka link lagayein.
+       3. DOWNLOAD RESUME: Hero section mein 'Download Resume' button ke href mein link lagayein.
+       4. SOCIAL LINKS: Hero aur contact section mein diye gaye '#' ko apne social profile links se replace karein.
+       5. PROJECT GITHUB LINKS: Har project card mein diye gaye '#' ko us project ke GitHub repo link se replace karein.
+       6. PROJECT IMAGES: Har project card mein 'project-img' div ke andar 'i' tag ki jagah 'img' tag laga kar apni image URL daal sakte hain.
+       7. EMAIL AUR PHONE: Contact section mein apna email aur phone number update karein.
+  -->
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - NearMart</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dark-mode.css">
+    <link rel="stylesheet" href="../css/animations.css">
+</head>
+<body class="bg-gray-50 dark:bg-black text-gray-900 dark:text-white flex items-center justify-center min-h-screen py-10 px-4">
+
+    <!-- Auth Card -->
+    <div class="glass-card w-full max-w-md p-8 shadow-2xl relative overflow-hidden">
+        
+        <!-- Background accents -->
+        <div class="absolute -top-10 -right-10 w-32 h-32 bg-red-500/10 rounded-full blur-2xl"></div>
+
+        <div class="text-center mb-8">
+            <a href="../index.html" class="text-3xl font-bold font-clash text-gradient-primary">NearMart</a>
+            <h2 class="text-2xl font-bold mt-3 font-clash text-red-500"><i class="fa-solid fa-user-shield"></i> Admin Portal</h2>
+            <p class="text-xs text-gray-500 mt-1">Provide administrative login credentials to moderate products.</p>
+        </div>
+
+        <form id="admin-login-form" class="space-y-4" onsubmit="handleAdminLogin(event)">
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider mb-1.5 text-gray-600 dark:text-gray-400">Admin Email</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400"><i class="fa-solid fa-shield"></i></span>
+                    <input type="text" id="admin-email" required placeholder="admin@nearmart.com" 
+                           class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 outline-none text-sm bg-transparent">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider mb-1.5 text-gray-600 dark:text-gray-400">Password</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400"><i class="fa-solid fa-lock"></i></span>
+                    <input type="password" id="admin-pass" required placeholder="••••••••" 
+                           class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 outline-none text-sm bg-transparent">
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" id="submit-btn" class="w-full py-3 bg-gradient-to-r from-green-600 to-green-500 text-white rounded-xl font-bold flex justify-center items-center gap-2 hover:shadow-lg transition-all">
+                Access Panel
+            </button>
+        </form>
+
+        <div class="text-center text-xs mt-6 text-gray-500">
+            <a href="../index.html" class="hover:underline font-semibold"><i class="fa-solid fa-arrow-left"></i> Return to Homepage</a>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/config.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/db.js"></script>
+    <script type="module" src="../js/auth.js"></script>
+    <script type="module" src="../js/darkmode.js"></script>
+
+    <script type="module">
+        import { Auth } from '../js/auth.js';
+
+        window.handleAdminLogin = async function(event) {
+            event.preventDefault();
+            
+            const btn = document.getElementById("submit-btn");
+            const email = document.getElementById("admin-email").value.trim();
+            const pass = document.getElementById("admin-pass").value;
+
+            btn.disabled = true;
+            btn.innerHTML = `<span class="spinner"></span> Accessing...`;
+
+            try {
+                const user = await Auth.signIn(email, pass);
+                if (user.user_type !== 'admin') {
+                    throw new Error("Unauthorised access request. Administrative rights required.");
+                }
+
+                window.showToast("Admin access authenticated successfully!", "success");
+                
+                setTimeout(() => {
+                    window.location.href = "admin-dashboard.html";
+                }, 1000);
+
+            } catch (err) {
+                window.showToast(err.message, "error");
+                btn.disabled = false;
+                btn.innerHTML = `Access Panel`;
+            }
+        }
+    </script>
+</body>
+</html>

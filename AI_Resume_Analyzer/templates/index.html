@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free ATS Resume Checker | AI Powered</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <h1>📄 Free ATS Resume Checker</h1>
+        <p>Upload your resume and get your ATS compatibility score</p>
+    </div>
+
+    <!-- Upload Form -->
+    <div class="upload-card">
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📁</div>
+            <p>Drag & drop your resume (.pdf) or click to browse</p>
+            <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                <input type="file" name="resume" accept=".pdf" id="fileInput" hidden required>
+                <button type="button" class="browse-btn" onclick="document.getElementById('fileInput').click()">Browse Files</button>
+                <button type="submit" class="analyze-btn" style="display:none;" id="submitBtn">Analyze</button>
+            </form>
+        </div>
+        <p class="privacy-note">🔒 All processing is done locally - your data stays on your device</p>
+    </div>
+
+    {% if result %}
+    <!-- Results Section -->
+    <div class="results-container">
+        <!-- File Info -->
+        <div class="file-info">
+            <span class="file-icon">📄</span>
+            <span class="file-name">{{ filename if filename else "resume.pdf" }}</span>
+            <span class="file-type">PDF</span>
+        </div>
+
+        <!-- Score Overview -->
+        <div class="score-overview">
+            <div class="score-circle-large">
+                <span class="score-value">{{ result.total_score }}</span>
+                <span class="score-total">/100</span>
+            </div>
+            <div class="score-message">{{ result.overall }}</div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('summary')">📊 Summary</button>
+            <button class="tab-btn" onclick="showTab('detailed')">🔍 Detailed Analysis</button>
+            <button class="tab-btn" onclick="showTab('improvements')">💡 Improvements</button>
+        </div>
+
+        <!-- Tab 1: Summary -->
+        <div id="summary" class="tab-content active">
+            <div class="priority-section">
+                <h3 class="high-priority-title">🔴 High Priority Improvements</h3>
+                <ul class="priority-list">
+                    {% for item in result.suggestions.high_priority %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="priority-section">
+                <h3 class="medium-priority-title">🟡 Medium Priority Improvements</h3>
+                <ul class="priority-list">
+                    {% for item in result.suggestions.medium_priority %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="priority-section">
+                <h3 class="additional-title">📌 Additional Suggestions</h3>
+                <ul class="priority-list">
+                    {% for item in result.suggestions.additional %}
+                    <li>{{ item }}</li>
+                    {% else %}
+                    <li>No additional suggestions. Great job!</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <!-- Tab 2: Detailed Analysis -->
+        <div id="detailed" class="tab-content">
+            <!-- Contact Information -->
+            <div class="analysis-card">
+                <div class="card-header">
+                    <h3>📞 Contact Information</h3>
+                    <span class="score-badge">{{ result.scores.contact }}/{{ result.max_scores.contact }}</span>
+                </div>
+                <ul class="checklist">
+                    {% for item in result.findings.contact %}
+                    <li class="checked">✓ {{ item }}</li>
+                    {% endfor %}
+                    {% for warn in result.warnings.contact %}
+                    <li class="warning">⚠️ {{ warn }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- Work Experience -->
+            <div class="analysis-card">
+                <div class="card-header">
+                    <h3>💼 Work Experience</h3>
+                    <span class="score-badge">{{ result.scores.experience }}/{{ result.max_scores.experience }}</span>
+                </div>
+                <ul class="checklist">
+                    {% for item in result.findings.experience %}
+                    <li class="checked">✓ {{ item }}</li>
+                    {% endfor %}
+                    {% for warn in result.warnings.experience %}
+                    <li class="warning">⚠️ {{ warn }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- Education -->
+            <div class="analysis-card">
+                <div class="card-header">
+                    <h3>🎓 Education</h3>
+                    <span class="score-badge">{{ result.scores.education }}/{{ result.max_scores.education }}</span>
+                </div>
+                <ul class="checklist">
+                    {% for item in result.findings.education %}
+                    <li class="checked">✓ {{ item }}</li>
+                    {% endfor %}
+                    {% for warn in result.warnings.education %}
+                    <li class="warning">⚠️ {{ warn }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- Skills -->
+            <div class="analysis-card">
+                <div class="card-header">
+                    <h3>⚙️ Skills</h3>
+                    <span class="score-badge">{{ result.scores.skills }}/{{ result.max_scores.skills }}</span>
+                </div>
+                <ul class="checklist">
+                    {% for item in result.findings.skills %}
+                    <li class="checked">✓ {{ item }}</li>
+                    {% endfor %}
+                    {% for warn in result.warnings.skills %}
+                    <li class="warning">⚠️ {{ warn }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- Format & Readability -->
+            <div class="analysis-card">
+                <div class="card-header">
+                    <h3>📐 Format & Readability</h3>
+                    <span class="score-badge">{{ result.scores.format }}/{{ result.max_scores.format }}</span>
+                </div>
+                <ul class="checklist">
+                    {% for item in result.findings.format %}
+                    <li class="checked">✓ {{ item }}</li>
+                    {% endfor %}
+                    {% for warn in result.warnings.format %}
+                    <li class="warning">⚠️ {{ warn }}</li>
+                    {% endfor %}
+                </ul>
+                <div class="stats-row">
+                    <span>📄 {{ result.word_count }} words</span>
+                    <span>•</span>
+                    <span>📌 {{ result.bullet_count }} bullet points</span>
+                    <span>•</span>
+                    <span>📑 {{ result.section_count }} sections</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Improvements -->
+        <div id="improvements" class="tab-content">
+            <div class="improvements-grid">
+                <div class="improvement-card">
+                    <h3>📞 Contact Information</h3>
+                    <p>Ensure your email, phone, LinkedIn, and location are clearly visible at the top of your resume.</p>
+                </div>
+                <div class="improvement-card">
+                    <h3>💼 Work Experience</h3>
+                    <p>Add employment dates (MM/YYYY format), use action verbs, and include quantifiable achievements.</p>
+                </div>
+                <div class="improvement-card">
+                    <h3>🎓 Education</h3>
+                    <p>Include degree name, field of study, institution, and graduation year.</p>
+                </div>
+                <div class="improvement-card">
+                    <h3>⚙️ Skills</h3>
+                    <p>Create a dedicated skills section with technical skills, soft skills, and certifications.</p>
+                </div>
+                <div class="improvement-card">
+                    <h3>📐 Formatting</h3>
+                    <p>Use standard fonts (Arial, Calibri), clear headings, bullet points, and avoid tables/columns.</p>
+                </div>
+                <div class="improvement-card">
+                    <h3>🎯 Keywords</h3>
+                    <p>Match keywords from the job description, especially in skills and experience sections.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analyze Another Button -->
+        <div class="analyze-another">
+            <button onclick="location.reload()">🔄 Analyze Another Resume</button>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>© AI Resume Analyzer | 🔒 All processing is done locally - your data stays on your device</p>
+    </div>
+</div>
+
+<script>
+    function showTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.getElementById(tabId).classList.add('active');
+        event.target.classList.add('active');
+    }
+
+    // File upload handling
+    document.getElementById('fileInput').addEventListener('change', function(e) {
+        if(e.target.files.length > 0) {
+            document.getElementById('submitBtn').click();
+        }
+    });
+
+    // Drag and drop
+    const uploadArea = document.getElementById('uploadArea');
+    if(uploadArea) {
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('drag-over');
+        });
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('drag-over');
+        });
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+            const file = e.dataTransfer.files[0];
+            if(file && file.type === 'application/pdf') {
+                const input = document.getElementById('fileInput');
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                input.files = dataTransfer.files;
+                document.getElementById('submitBtn').click();
+            } else {
+                alert('Please upload a PDF file');
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

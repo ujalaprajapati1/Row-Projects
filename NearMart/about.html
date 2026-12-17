@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About NearMart</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dark-mode.css">
+    <link rel="stylesheet" href="css/animations.css">
+</head>
+<body class="bg-gray-50 dark:bg-black text-gray-900 dark:text-white pb-16 lg:pb-0">
+
+    <!-- Sticky Navbar -->
+    <nav class="sticky-navbar w-full top-0 px-4 py-3 flex items-center justify-between border-b transition-all duration-300">
+        <a href="index.html" class="text-2xl font-bold font-clash text-gradient-primary">NearMart</a>
+        <a href="products.html" class="text-sm font-semibold px-4 py-2 border rounded-full border-gray-300 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/5 transition-all">Browse Products</a>
+    </nav>
+
+    <!-- Content -->
+    <main class="max-w-4xl mx-auto py-16 px-4 space-y-12">
+        <div class="text-center space-y-4">
+            <span class="bg-green-500/10 text-green-500 text-xs px-3.5 py-1.5 rounded-full font-bold uppercase tracking-widest">Our Mission</span>
+            <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight font-clash">India's First Zero-Commission Marketplace</h1>
+            <p class="text-gray-500 dark:text-gray-400 max-w-xl mx-auto text-sm">Empowering normal people to list, discover, buy, and sell items locally without middleman platforms and commissions.</p>
+        </div>
+
+        <!-- Details Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="glass-card p-6 border-t-4 border-green-500 space-y-3">
+                <div class="text-3xl text-green-500"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                <h3 class="font-bold text-lg">100% Free Commerce</h3>
+                <p class="text-xs text-gray-500 leading-relaxed">No commissions. No listing fees. Keep 100% of your earnings. NearMart is completely free for sellers and buyers.</p>
+            </div>
+            <div class="glass-card p-6 border-t-4 border-green-500 space-y-3">
+                <div class="text-3xl text-green-500"><i class="fa-solid fa-users"></i></div>
+                <h3 class="font-bold text-lg">No Shop / GST Needed</h3>
+                <p class="text-xs text-gray-500 leading-relaxed">Created for normal housekeepers, student crafters, and local individuals. List any product or service instantly.</p>
+            </div>
+            <div class="glass-card p-6 border-t-4 border-green-500 space-y-3">
+                <div class="text-3xl text-green-500"><i class="fa-brands fa-whatsapp"></i></div>
+                <h3 class="font-bold text-lg">Direct WhatsApp Trades</h3>
+                <p class="text-xs text-gray-500 leading-relaxed">No complicated checkout flows. Connect directly with buyers via pre-filled WhatsApp links. Cash on Delivery rules.</p>
+            </div>
+        </div>
+
+        <div class="glass-card p-8 text-center space-y-4">
+            <h3 class="text-2xl font-bold font-clash">Ready to Sell Nearby?</h3>
+            <p class="text-sm text-gray-500 max-w-md mx-auto">Get started in less than two minutes. Create an account, pinpoint your listing coordinates, and list your first catalog item completely free.</p>
+            <div class="pt-4">
+                <a href="signup.html" class="px-8 py-3 bg-gradient-to-r from-green-600 to-green-500 hover:shadow-lg text-white font-bold rounded-xl inline-block">Create Free Account</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- PWA bottom nav -->
+    <div class="mobile-bottom-nav lg:hidden flex items-center justify-around border-t">
+        <a href="index.html" class="flex flex-col items-center gap-0.5 text-gray-400">
+            <i class="fa-solid fa-house text-lg"></i>
+            <span class="text-[10px] font-bold">Home</span>
+        </a>
+        <a href="products.html" class="flex flex-col items-center gap-0.5 text-gray-400">
+            <i class="fa-solid fa-magnifying-glass text-lg"></i>
+            <span class="text-[10px] font-bold">Search</span>
+        </a>
+        <a href="map-view.html" class="flex flex-col items-center gap-0.5 text-gray-400">
+            <i class="fa-solid fa-map-location-dot text-lg"></i>
+            <span class="text-[10px] font-bold">Map</span>
+        </a>
+        <a href="add-product.html" class="flex flex-col items-center gap-0.5 text-gray-400">
+            <i class="fa-solid fa-circle-plus text-lg"></i>
+            <span class="text-[10px] font-bold">Sell</span>
+        </a>
+        <a href="profile.html" class="flex flex-col items-center gap-0.5 text-gray-400">
+            <i class="fa-solid fa-user text-lg"></i>
+            <span class="text-[10px] font-bold">Profile</span>
+        </a>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script type="module" src="js/darkmode.js"></script>
+</body>
+</html>
